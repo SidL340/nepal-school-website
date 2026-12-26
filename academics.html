@@ -1,129 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Academics — Shree Nepal Secondary School</title>
-  <meta name="description" content="Academic programs, +2 streams Management, Education, Humanities, and curriculum from ECD to Class 12." />
-  <meta name="theme-color" content="#060d19" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20" />
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>पढाइ | श्री नेपाल माध्यमिक विद्यालय (Academics | Shree Nepal Secondary School)</title>
+<meta name="description" content="Shree Nepal Secondary School, Bishrampur, Brindaban-2, Rautahat. ECD to Class 12, NEB affiliated.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" type="image/svg+xml" href="images/logo.svg">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="nav-brand">
-      <img src="images/logo.png" alt="School Logo" onerror="this.style.display='none'">
-      <div class="nav-brand-text">
-        <span class="school-name"><span class="dyn-school-name">Shree Nepal Secondary School</span></span>
-        <span class="school-sub">Brindaban-02, Rautahat, Nepal</span>
-      </div>
-    </a>
-        <ul class="nav-links" id="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/academics" class="active">Academics</a></li>
-      <li><a href="/notices">Notices</a></li>
-      <li><a href="/sciencelab" class="nav-sciencelab">🔬 3D Science Lab</a></li>
-      <li><a href="/epustakalaya" class="nav-epustakalaya">📚 E-Library</a></li>
-      <li><a href="/faculty">Staff</a></li>
-      <li><a href="/committee">Committee</a></li>
-      <li><a href="/gallery">Gallery</a></li>
-      <li><a href="/links">Edu Links</a></li>
-      <li><a href="/contact">Contact</a></li>
-    </ul>
-    <div class="nav-right-actions">
-      <a href="/sciencelab" class="nav-quick-lab-btn" title="3D Science Lab">🔬 Lab</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<div class="page-hero">
-  <div class="container">
-    <div class="tag">📚 Curriculum & Streams</div>
-    <h1>Academic Excellence</h1>
-    <p>Comprehensive educational programs from Early Childhood to Higher Secondary Level</p>
-  </div>
+<a class="skip" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+<header>
+<a class="brand" href="/"><img src="images/logo.svg" alt=""><span class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span></a>
+<nav><a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" aria-current="page" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></nav>
+<div class="tools"><button id="lang" type="button">English</button><button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
+</header>
+<main id="main">
+<div class="title"><h1  data-en="Academics">पढाइ</h1></div><section><div class="cols"><div class="prog"><h3  data-en="ECD to Class 10">बाल विकासदेखि कक्षा १०</h3><p  data-en="Basic and secondary level, preparing for the SEE">आधारभूत र माध्यमिक तह, एस.ई.ई. तयारी</p></div><div class="prog"><h3  data-en="+2 Management">+२ व्यवस्थापन</h3><p  data-en="Accountancy, economics, business studies, marketing, computer science">लेखा, अर्थशास्त्र, व्यावसायिक अध्ययन, बजारशास्त्र, कम्प्युटर</p></div><div class="prog"><h3  data-en="+2 Education">+२ शिक्षा</h3><p  data-en="Pedagogy, psychology, curriculum">शिक्षण विधि, मनोविज्ञान, पाठ्यक्रम</p></div><div class="prog"><h3  data-en="+2 Humanities">+२ मानविकी</h3><p  data-en="Literature, sociology, languages">साहित्य, समाजशास्त्र, भाषा</p></div></div></section><section class="mist"><h2  data-en="Classrooms and lab">कक्षाकोठा र ल्याब</h2><div class="photos"><button type="button"><img src="images/web/lab.jpg" alt="Computer lab" loading=lazy class=""></button><button type="button"><img src="images/web/lab2.jpg" alt="Students working in the lab" loading=lazy class=""></button><button type="button"><img src="images/web/classroom.jpg" alt="Projector lesson" loading=lazy class=""></button><button type="button"><img src="images/web/classroom2.jpg" alt="Teacher presenting" loading=lazy class=""></button></div></section>
+</main>
+<footer>
+<div class="split">
+<div><h3 class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3><p  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</p><p><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p><a class="phone " href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a></p></div>
+<div><p  data-en="Useful links">उपयोगी लिंक</p><p><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></p><p><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></p><p><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></p></div>
 </div>
-
-<section class="section">
-  <div class="container">
-    <div class="section-header">
-      <div class="tag">Higher Secondary</div>
-      <h2>+2 Academic Streams</h2>
-      <p>National Examination Board (NEB) affiliated programs for grades 11 and 12</p>
-      <div class="gold-line"></div>
-    </div>
-    <div class="grid-3">
-      <div class="glass-card reveal" style="padding:2rem;border-top:4px solid var(--gold);">
-        <div style="font-size:2.75rem;margin-bottom:0.85rem;">📊</div>
-        <h3 style="color:var(--white);margin-bottom:0.65rem;font-size:1.15rem;">+2 Management Stream</h3>
-        <p style="font-size:0.88rem;line-height:1.75;">NEB management education covering Accountancy, Economics, Business Studies, Marketing, and Computer Science to prepare future business leaders.</p>
-        <div style="margin-top:1.1rem;display:flex;gap:0.4rem;flex-wrap:wrap;">
-          <span class="badge badge-gold">Accountancy</span>
-          <span class="badge badge-gold">Economics</span>
-          <span class="badge badge-gold">Business</span>
-        </div>
-      </div>
-      <div class="glass-card reveal" style="padding:2rem;border-top:4px solid #0ea5e9;">
-        <div style="font-size:2.75rem;margin-bottom:0.85rem;">🎓</div>
-        <h3 style="color:var(--white);margin-bottom:0.65rem;font-size:1.15rem;">+2 Education Stream</h3>
-        <p style="font-size:0.88rem;line-height:1.75;">Pedagogical skills, educational psychology, curriculum design, and leadership training for aspiring teachers and educational administrators.</p>
-        <div style="margin-top:1.1rem;display:flex;gap:0.4rem;flex-wrap:wrap;">
-          <span class="badge badge-blue">Pedagogy</span>
-          <span class="badge badge-blue">Psychology</span>
-          <span class="badge badge-blue">Curriculum</span>
-        </div>
-      </div>
-      <div class="glass-card reveal" style="padding:2rem;border-top:4px solid #2dd4bf;">
-        <div style="font-size:2.75rem;margin-bottom:0.85rem;">📖</div>
-        <h3 style="color:var(--white);margin-bottom:0.65rem;font-size:1.15rem;">+2 Humanities Stream</h3>
-        <p style="font-size:0.88rem;line-height:1.75;">Critical thinking, literature appreciation, Nepali & English languages, culture, and social development studies for community leaders.</p>
-        <div style="margin-top:1.1rem;display:flex;gap:0.4rem;flex-wrap:wrap;">
-          <span class="badge badge-blue">Literature</span>
-          <span class="badge badge-blue">Sociology</span>
-          <span class="badge badge-blue">Languages</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="background:var(--navy-mid);">
-  <div class="container">
-    <div class="section-header">
-      <div class="tag">Basic & Secondary Level</div>
-      <h2>ECD to Class 10</h2>
-      <p>Foundational learning building strong academic and character fundamentals</p>
-      <div class="gold-line"></div>
-    </div>
-    <div class="grid-2" style="align-items:start;">
-      <div class="glass-card reveal" style="padding:2rem;">
-        <h3 style="color:var(--gold-light);margin-bottom:1rem;font-size:1.1rem;">🌱 Early Childhood Development (ECD)</h3>
-        <p style="font-size:0.88rem;line-height:1.75;">Our ECD program provides a nurturing, play-based learning environment to prepare young children for primary schooling. Focuses on language development, motor skills, creativity, and social skills.</p>
-      </div>
-      <div class="glass-card reveal" style="padding:2rem;">
-        <h3 style="color:var(--gold-light);margin-bottom:1rem;font-size:1.1rem;">📐 Grade 1–10 (Basic & Secondary)</h3>
-        <p style="font-size:0.88rem;line-height:1.75;">Following the CDC Nepal curriculum, our Basic and Secondary levels offer Mathematics, Science, Social Studies, Nepali, English, ICT, and Health & Physical Education — culminating in the SEE examinations.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026–2027 <span class="dyn-school-name">Shree Nepal Secondary School</span> — All Rights Reserved</p>
-    </div>
-  </div>
+<small>© Shree Nepal Secondary School</small>
 </footer>
-
-<script src="script.js?v=20"></script>
-<script src="dynamic.js?v=20"></script>
-</body></html>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site.js?v=1"></script>
+</body>
+</html>

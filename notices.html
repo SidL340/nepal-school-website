@@ -1,114 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Notice Board — Shree Nepal Secondary School</title>
-  <meta name="description" content="Official notices, examination schedules, holiday circulars and announcements from Shree Nepal Secondary School." />
-  <meta name="theme-color" content="#060d19" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20" />
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>सूचना | श्री नेपाल माध्यमिक विद्यालय (Notices | Shree Nepal Secondary School)</title>
+<meta name="description" content="Shree Nepal Secondary School, Bishrampur, Brindaban-2, Rautahat. ECD to Class 12, NEB affiliated.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" type="image/svg+xml" href="images/logo.svg">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="nav-brand">
-      <img src="images/logo.png" alt="School Logo" onerror="this.style.display='none'">
-      <div class="nav-brand-text">
-        <span class="school-name"><span class="dyn-school-name">Shree Nepal Secondary School</span></span>
-        <span class="school-sub">Brindaban-02, Rautahat, Nepal</span>
-      </div>
-    </a>
-        <ul class="nav-links" id="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/academics">Academics</a></li>
-      <li><a href="/notices" class="active">Notices</a></li>
-      <li><a href="/sciencelab" class="nav-sciencelab">🔬 3D Science Lab</a></li>
-      <li><a href="/epustakalaya" class="nav-epustakalaya">📚 E-Library</a></li>
-      <li><a href="/faculty">Staff</a></li>
-      <li><a href="/committee">Committee</a></li>
-      <li><a href="/gallery">Gallery</a></li>
-      <li><a href="/links">Edu Links</a></li>
-      <li><a href="/contact">Contact</a></li>
-    </ul>
-    <div class="nav-right-actions">
-      <a href="/sciencelab" class="nav-quick-lab-btn" title="3D Science Lab">🔬 Lab</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<div class="page-hero">
-  <div class="container">
-    <div class="tag">📋 Official Circulars</div>
-    <h1>Notice Board</h1>
-    <p>Examination schedules, holiday circulars, events and official school announcements</p>
-  </div>
+<a class="skip" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+<header>
+<a class="brand" href="/"><img src="images/logo.svg" alt=""><span class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span></a>
+<nav><a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" aria-current="page" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></nav>
+<div class="tools"><button id="lang" type="button">English</button><button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
+</header>
+<main id="main">
+<div class="title"><h1  data-en="Notice board">सूचना पाटी</h1></div><section><div class="filters" id="notice-filters"></div><div id="notices" ><p class=muted data-en="Loading notices…">सूचना लोड हुँदैछ…</p></div></section>
+</main>
+<footer>
+<div class="split">
+<div><h3 class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3><p  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</p><p><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p><a class="phone " href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a></p></div>
+<div><p  data-en="Useful links">उपयोगी लिंक</p><p><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></p><p><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></p><p><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></p></div>
 </div>
-
-<section class="section">
-  <div class="container">
-
-    <div id="notice-filter" style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;margin-bottom:2.5rem;">
-      <button class="filter-btn active" data-filter="All">All</button>
-      <button class="filter-btn" data-filter="General">General</button>
-      <button class="filter-btn" data-filter="Exam">Exam</button>
-      <button class="filter-btn" data-filter="Admissions">Admissions</button>
-    </div>
-
-    <div id="notice-grid" class="grid-3">
-      <div class="glass-card reveal visible notice-grid-card" style="cursor:pointer;display:flex;flex-direction:column;" onclick="openNoticeDetailModal('Class 11 Admission Open — Management & Education', 'Admissions', '2081 B.S.', 'Admissions open for Grade 11 students. Form distribution available at school office during working hours.', '')">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
-          <span class="badge badge-gold">ADMISSIONS</span>
-          <span style="font-size:0.78rem;color:var(--text-muted);">📅 2081 B.S.</span>
-        </div>
-        <h3 style="font-size:1rem;color:var(--white);margin-bottom:0.6rem;line-height:1.4;">Class 11 Admission Open — Management & Education</h3>
-        <p style="color:var(--text-body);font-size:0.88rem;line-height:1.65;">Admissions open for Grade 11 students. Form distribution available at school office during working hours.</p>
-        <div style="margin-top:auto;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:space-between;">
-          <span style="color:var(--gold-light);font-size:0.83rem;font-weight:700;">🔍 Read Details ➔</span>
-        </div>
-      </div>
-      <div class="glass-card reveal visible notice-grid-card" style="cursor:pointer;display:flex;flex-direction:column;" onclick="openNoticeDetailModal('Terminal Examination Routine Published', 'Urgent', '2081 B.S.', 'All students Grade 1–12 must check the examination timetable. Preparation starts immediately.', '')">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
-          <span class="badge badge-red">URGENT</span>
-          <span style="font-size:0.78rem;color:var(--text-muted);">📅 2081 B.S.</span>
-        </div>
-        <h3 style="font-size:1rem;color:var(--white);margin-bottom:0.6rem;line-height:1.4;">Terminal Examination Routine Published</h3>
-        <p style="color:var(--text-body);font-size:0.88rem;line-height:1.65;">All students Grade 1–12 must check the examination timetable. Preparation starts immediately.</p>
-        <div style="margin-top:auto;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:space-between;">
-          <span style="color:var(--gold-light);font-size:0.83rem;font-weight:700;">🔍 Read Details ➔</span>
-        </div>
-      </div>
-      <div class="glass-card reveal visible notice-grid-card" style="cursor:pointer;display:flex;flex-direction:column;" onclick="openNoticeDetailModal('Parent-Teacher Meeting — This Week', 'General', '2081 B.S.', 'PTA assembly at the school auditorium. Parents are requested to attend and collect student progress reports.', '')">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
-          <span class="badge badge-blue">GENERAL</span>
-          <span style="font-size:0.78rem;color:var(--text-muted);">📅 2081 B.S.</span>
-        </div>
-        <h3 style="font-size:1rem;color:var(--white);margin-bottom:0.6rem;line-height:1.4;">Parent-Teacher Meeting — This Week</h3>
-        <p style="color:var(--text-body);font-size:0.88rem;line-height:1.65;">PTA assembly at the school auditorium. Parents are requested to attend and collect student progress reports.</p>
-        <div style="margin-top:auto;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:space-between;">
-          <span style="color:var(--gold-light);font-size:0.83rem;font-weight:700;">🔍 Read Details ➔</span>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026–2027 <span class="dyn-school-name">Shree Nepal Secondary School</span> — All Rights Reserved</p>
-    </div>
-  </div>
+<small>© Shree Nepal Secondary School</small>
 </footer>
-
-<script src="script.js?v=20"></script>
-<script src="dynamic.js?v=20"></script>
-</body></html>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site.js?v=1"></script>
+</body>
+</html>

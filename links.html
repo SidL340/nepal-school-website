@@ -1,127 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Educational Links & Results — Shree Nepal Secondary School</title>
-  <meta name="description" content="Nepal educational portals — NEB Result, SEE Result, CDC Nepal, Sikai Chautari and MoEST." />
-  <meta name="theme-color" content="#060d19" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20" />
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>शैक्षिक पोर्टल | श्री नेपाल माध्यमिक विद्यालय (Education portals | Shree Nepal Secondary School)</title>
+<meta name="description" content="Shree Nepal Secondary School, Bishrampur, Brindaban-2, Rautahat. ECD to Class 12, NEB affiliated.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" type="image/svg+xml" href="images/logo.svg">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="nav-brand">
-      <img src="images/logo.png" alt="School Logo" onerror="this.style.display='none'">
-      <div class="nav-brand-text">
-        <span class="school-name"><span class="dyn-school-name">Shree Nepal Secondary School</span></span>
-        <span class="school-sub">Brindaban-02, Rautahat, Nepal</span>
-      </div>
-    </a>
-        <ul class="nav-links" id="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/academics">Academics</a></li>
-      <li><a href="/notices">Notices</a></li>
-      <li><a href="/sciencelab" class="nav-sciencelab">🔬 3D Science Lab</a></li>
-      <li><a href="/epustakalaya" class="nav-epustakalaya">📚 E-Library</a></li>
-      <li><a href="/faculty">Staff</a></li>
-      <li><a href="/committee">Committee</a></li>
-      <li><a href="/gallery">Gallery</a></li>
-      <li><a href="/links" class="active">Edu Links</a></li>
-      <li><a href="/contact">Contact</a></li>
-    </ul>
-    <div class="nav-right-actions">
-      <a href="/sciencelab" class="nav-quick-lab-btn" title="3D Science Lab">🔬 Lab</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<div class="page-hero">
-  <div class="container">
-    <div class="tag">🔗 National Portals</div>
-    <h1>Educational Links & Results</h1>
-    <p>Quick access to national exam results, Ministry portals and learning resources</p>
-  </div>
+<a class="skip" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+<header>
+<a class="brand" href="/"><img src="images/logo.svg" alt=""><span class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span></a>
+<nav><a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></nav>
+<div class="tools"><button id="lang" type="button">English</button><button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
+</header>
+<main id="main">
+<div class="title"><h1  data-en="Education portals">शैक्षिक पोर्टल</h1></div><section class="linklist"><a href="https://neb.ntc.net.np/" target="_blank" rel="noopener" data-en="Class 12 results (NEB)">कक्षा १२ नतिजा (NEB)</a><a href="https://see.ntc.net.np/" target="_blank" rel="noopener" data-en="SEE results">एस.ई.ई. नतिजा</a><a href="https://moecdc.gov.np/" target="_blank" rel="noopener" data-en="Curriculum Development Centre">पाठ्यक्रम विकास केन्द्र</a><a href="https://learning.cehrd.gov.np/" target="_blank" rel="noopener" data-en="Sikai Chautari e-learning">सिकाइ चौतारी</a><a href="https://moest.gov.np/" target="_blank" rel="noopener" data-en="Ministry of Education">शिक्षा मन्त्रालय</a></section>
+</main>
+<footer>
+<div class="split">
+<div><h3 class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3><p  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</p><p><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p><a class="phone " href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a></p></div>
+<div><p  data-en="Useful links">उपयोगी लिंक</p><p><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></p><p><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></p><p><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></p></div>
 </div>
-
-<section class="section">
-  <div class="container">
-    <div class="grid-2">
-
-      <a href="https://neb.ntc.net.np/" target="_blank" rel="noopener" class="glass-card" style="padding:1.75rem;display:flex;align-items:center;gap:1.25rem;">
-        <div style="font-size:2.5rem;flex-shrink:0;">📋</div>
-        <div>
-          <h3 style="color:var(--white);margin-bottom:0.25rem;font-size:1.05rem;">NEB +2 Result Portal</h3>
-          <p style="color:var(--text-muted);font-size:0.83rem;margin-bottom:0.35rem;">National Examination Board — Class 11 & 12 Results</p>
-          <span style="color:var(--gold);font-weight:800;font-size:0.82rem;">neb.ntc.net.np ↗</span>
-        </div>
-      </a>
-
-      <a href="https://see.ntc.net.np/" target="_blank" rel="noopener" class="glass-card" style="padding:1.75rem;display:flex;align-items:center;gap:1.25rem;">
-        <div style="font-size:2.5rem;flex-shrink:0;">🎓</div>
-        <div>
-          <h3 style="color:var(--white);margin-bottom:0.25rem;font-size:1.05rem;">SEE Result Portal</h3>
-          <p style="color:var(--text-muted);font-size:0.83rem;margin-bottom:0.35rem;">Secondary Education Examination — Grade 10 Results</p>
-          <span style="color:var(--gold);font-weight:800;font-size:0.82rem;">see.ntc.net.np ↗</span>
-        </div>
-      </a>
-
-      <a href="https://moecdc.gov.np/" target="_blank" rel="noopener" class="glass-card" style="padding:1.75rem;display:flex;align-items:center;gap:1.25rem;">
-        <div style="font-size:2.5rem;flex-shrink:0;">📚</div>
-        <div>
-          <h3 style="color:var(--white);margin-bottom:0.25rem;font-size:1.05rem;">Curriculum Development Centre</h3>
-          <p style="color:var(--text-muted);font-size:0.83rem;margin-bottom:0.35rem;">Official CDC Nepal — Syllabi, Textbooks & Guidelines</p>
-          <span style="color:var(--gold);font-weight:800;font-size:0.82rem;">moecdc.gov.np ↗</span>
-        </div>
-      </a>
-
-      <a href="https://learning.cehrd.gov.np/" target="_blank" rel="noopener" class="glass-card" style="padding:1.75rem;display:flex;align-items:center;gap:1.25rem;">
-        <div style="font-size:2.5rem;flex-shrink:0;">💡</div>
-        <div>
-          <h3 style="color:var(--white);margin-bottom:0.25rem;font-size:1.05rem;">Sikai Chautari Portal</h3>
-          <p style="color:var(--text-muted);font-size:0.83rem;margin-bottom:0.35rem;">CEHRD E-Learning Platform for Nepali Students</p>
-          <span style="color:var(--gold);font-weight:800;font-size:0.82rem;">learning.cehrd.gov.np ↗</span>
-        </div>
-      </a>
-
-      <a href="https://pustakalaya.org/en/" target="_blank" rel="noopener" class="glass-card" style="padding:1.75rem;display:flex;align-items:center;gap:1.25rem;">
-        <div style="font-size:2.5rem;flex-shrink:0;">📖</div>
-        <div>
-          <h3 style="color:var(--white);margin-bottom:0.25rem;font-size:1.05rem;">E-Pustakalaya Digital Library</h3>
-          <p style="color:var(--text-muted);font-size:0.83rem;margin-bottom:0.35rem;">Free Nepali e-books, textbooks and audio-visual learning</p>
-          <span style="color:var(--gold);font-weight:800;font-size:0.82rem;">pustakalaya.org ↗</span>
-        </div>
-      </a>
-
-      <a href="https://moest.gov.np/" target="_blank" rel="noopener" class="glass-card" style="padding:1.75rem;display:flex;align-items:center;gap:1.25rem;">
-        <div style="font-size:2.5rem;flex-shrink:0;">🏛️</div>
-        <div>
-          <h3 style="color:var(--white);margin-bottom:0.25rem;font-size:1.05rem;">Ministry of Education</h3>
-          <p style="color:var(--text-muted);font-size:0.83rem;margin-bottom:0.35rem;">Government of Nepal — Ministry of Education, Science & Technology</p>
-          <span style="color:var(--gold);font-weight:800;font-size:0.82rem;">moest.gov.np ↗</span>
-        </div>
-      </a>
-
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026–2027 <span class="dyn-school-name">Shree Nepal Secondary School</span> — All Rights Reserved</p>
-    </div>
-  </div>
+<small>© Shree Nepal Secondary School</small>
 </footer>
-
-<script src="script.js?v=20"></script>
-<script src="dynamic.js?v=20"></script>
-</body></html>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site.js?v=1"></script>
+</body>
+</html>

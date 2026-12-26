@@ -1,151 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Contact Us — Shree Nepal Secondary School</title>
-  <meta name="description" content="Contact Shree Nepal Secondary School, Brindaban-02, Rautahat, Nepal. Phone, email and inquiry form." />
-  <meta name="theme-color" content="#060d19" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20" />
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>सम्पर्क | श्री नेपाल माध्यमिक विद्यालय (Contact | Shree Nepal Secondary School)</title>
+<meta name="description" content="Shree Nepal Secondary School, Bishrampur, Brindaban-2, Rautahat. ECD to Class 12, NEB affiliated.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" type="image/svg+xml" href="images/logo.svg">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="nav-brand">
-      <img src="images/logo.png" alt="School Logo" onerror="this.style.display='none'">
-      <div class="nav-brand-text">
-        <span class="school-name"><span class="dyn-school-name">Shree Nepal Secondary School</span></span>
-        <span class="school-sub">Brindaban-02, Rautahat, Nepal</span>
-      </div>
-    </a>
-        <ul class="nav-links" id="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/academics">Academics</a></li>
-      <li><a href="/notices">Notices</a></li>
-      <li><a href="/sciencelab" class="nav-sciencelab">🔬 3D Science Lab</a></li>
-      <li><a href="/epustakalaya" class="nav-epustakalaya">📚 E-Library</a></li>
-      <li><a href="/faculty">Staff</a></li>
-      <li><a href="/committee">Committee</a></li>
-      <li><a href="/gallery">Gallery</a></li>
-      <li><a href="/links">Edu Links</a></li>
-      <li><a href="/contact" class="active">Contact</a></li>
-    </ul>
-    <div class="nav-right-actions">
-      <a href="/sciencelab" class="nav-quick-lab-btn" title="3D Science Lab">🔬 Lab</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<div class="page-hero">
-  <div class="container">
-    <div class="tag">📬 Get In Touch</div>
-    <h1>Contact Us</h1>
-    <p>We welcome your questions regarding admissions, academics, and school activities</p>
-  </div>
+<a class="skip" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+<header>
+<a class="brand" href="/"><img src="images/logo.svg" alt=""><span class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span></a>
+<nav><a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" aria-current="page" data-en="Contact">सम्पर्क</a><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></nav>
+<div class="tools"><button id="lang" type="button">English</button><button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
+</header>
+<main id="main">
+<div class="title"><h1  data-en="Contact">सम्पर्क</h1></div><section class="split"><div><h2  data-en="Admissions and questions">भर्ना र सोधपुछ</h2><p  data-en="Admission forms are available at the school office.">भर्ना फारम विद्यालयको कार्यालयमा पाइन्छ।</p>
+<dl><div><dt  data-en="Address">ठेगाना</dt><dd  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</dd></div><div><dt  data-en="Email">इमेल</dt><dd><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></dd></div></dl><div class="row"><a class="phone btn" href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a><a class="btn dark" href="https://maps.google.com/maps?q=27.0392,85.3265" target="_blank" rel="noopener" data-en="Get directions">नक्सामा बाटो हेर्नुहोस्</a></div></div>
+<form id="message-form"><h2  data-en="Send an email">इमेल पठाउनुहोस्</h2><label><span  data-en="Your name">तपाईंको नाम</span><input name="name" required></label><label><span  data-en="Phone or email">फोन वा इमेल</span><input name="contact" required></label><label><span  data-en="Subject">विषय</span><select name="subject"><option value="Admission" data-en="Admission">भर्ना</option><option value="Academics" data-en="Academics">पढाइ</option><option value="Fees" data-en="Fees">शुल्क</option><option value="General" data-en="General">अन्य</option></select></label><label><span  data-en="Message">सन्देश</span><textarea name="message" rows="4" required></textarea></label><button class="btn" type="submit" data-en="Open email app">इमेल एप खोल्नुहोस्</button></form></section>
+<section class="mist"><iframe title="School location map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=85.29%2C26.98%2C85.36%2C27.08&amp;layer=mapnik&amp;marker=27.0392%2C85.3265"></iframe></section>
+</main>
+<footer>
+<div class="split">
+<div><h3 class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3><p  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</p><p><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p><a class="phone " href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a></p></div>
+<div><p  data-en="Useful links">उपयोगी लिंक</p><p><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></p><p><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></p><p><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></p></div>
 </div>
-
-<section class="section">
-  <div class="container">
-    <div class="grid-2" style="align-items:start;">
-
-      <!-- Contact Information -->
-      <div style="display:flex;flex-direction:column;gap:1.15rem;">
-        <div class="glass-card" style="padding:1.5rem;display:flex;align-items:center;gap:1.1rem;">
-          <div style="font-size:2.2rem;flex-shrink:0;width:50px;text-align:center;">📍</div>
-          <div>
-            <h4 style="color:var(--white);margin-bottom:0.2rem;">Location</h4>
-            <p style="font-size:0.88rem;color:var(--text-body);margin:0;">Brindaban Municipality-02, Bishrampur, Rautahat District, Madhesh Province, Nepal</p>
-          </div>
-        </div>
-        <div class="glass-card" style="padding:1.5rem;display:flex;align-items:center;gap:1.1rem;">
-          <div style="font-size:2.2rem;flex-shrink:0;width:50px;text-align:center;">📞</div>
-          <div>
-            <h4 style="color:var(--white);margin-bottom:0.2rem;">Phone / Helpline</h4>
-            <a href="tel:9845000000" class="dyn-school-phone-link" style="color:var(--gold-light);font-weight:700;font-size:1rem;"><span class="dyn-school-phone">Call School Office</span></a>
-          </div>
-        </div>
-        <div class="glass-card" style="padding:1.5rem;display:flex;align-items:center;gap:1.1rem;">
-          <div style="font-size:2.2rem;flex-shrink:0;width:50px;text-align:center;">✉️</div>
-          <div>
-            <h4 style="color:var(--white);margin-bottom:0.2rem;">Email</h4>
-            <a href="mailto:nepalsecondaryschool.bdn@gmail.com" class="dyn-school-email-link" style="color:var(--gold-light);font-weight:600;font-size:0.9rem;word-break:break-all;"><span class="dyn-school-email">nepalsecondaryschool.bdn@gmail.com</span></a>
-          </div>
-        </div>
-
-                <!-- CAMPUS LOCATION MAP CARD -->
-        <div class="glass-card" style="padding:1.5rem;overflow:hidden;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
-            <h4 style="color:var(--white);font-size:1.05rem;font-weight:700;margin:0;">Campus Location & Access</h4>
-            <span style="font-size:0.75rem;color:var(--text-muted);background:rgba(255,255,255,0.06);padding:0.25rem 0.65rem;border-radius:4px;">Brindaban-02, Rautahat</span>
-          </div>
-          <div style="width:100%;height:280px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);background:#0f2240;position:relative;">
-            <iframe
-              src="https://www.openstreetmap.org/export/embed.html?bbox=85.29%2C26.98%2C85.36%2C27.08&layer=mapnik&marker=27.0392%2C85.3265"
-              width="100%"
-              height="100%"
-              style="border:0;"
-              loading="lazy"
-              title="Shree Nepal Secondary School Campus Map">
-            </iframe>
-          </div>
-          <div style="margin-top:0.85rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
-            <span style="font-size:0.82rem;color:var(--text-muted);">Coordinates: 27°02'21"N, 85°19'35"E</span>
-            <a href="https://maps.google.com/maps?q=Brindaban,Rautahat,Nepal" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Open in Google Maps ↗</a>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- Message Form -->
-      <div class="glass-card" style="padding:2rem;">
-        <h3 style="color:var(--gold);margin-bottom:1.35rem;font-size:1.15rem;">Send a Message</h3>
-        <form onsubmit="event.preventDefault();this.querySelector('.send-btn').textContent='✅ Message Sent!';setTimeout(()=>{this.reset();this.querySelector('.send-btn').textContent='Send Message →';},3000);">
-          <div style="margin-bottom:1rem;">
-            <label style="display:block;color:var(--white);margin-bottom:0.4rem;font-size:0.85rem;font-weight:600;">Full Name</label>
-            <input type="text" required placeholder="Your Full Name" autocomplete="name">
-          </div>
-          <div style="margin-bottom:1rem;">
-            <label style="display:block;color:var(--white);margin-bottom:0.4rem;font-size:0.85rem;font-weight:600;">Phone or Email</label>
-            <input type="text" required placeholder="Phone number or email address" autocomplete="tel email">
-          </div>
-          <div style="margin-bottom:1rem;">
-            <label style="display:block;color:var(--white);margin-bottom:0.4rem;font-size:0.85rem;font-weight:600;">Subject</label>
-            <select>
-              <option value="">Select a topic</option>
-              <option>Admission Inquiry</option>
-              <option>Academic Information</option>
-              <option>Fee Structure</option>
-              <option>General Query</option>
-            </select>
-          </div>
-          <div style="margin-bottom:1.35rem;">
-            <label style="display:block;color:var(--white);margin-bottom:0.4rem;font-size:0.85rem;font-weight:600;">Message</label>
-            <textarea required rows="4" placeholder="How can we help you?"></textarea>
-          </div>
-          <button type="submit" class="btn btn-gold send-btn" style="width:100%;">Send Message →</button>
-        </form>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026–2027 <span class="dyn-school-name">Shree Nepal Secondary School</span> — All Rights Reserved</p>
-    </div>
-  </div>
+<small>© Shree Nepal Secondary School</small>
 </footer>
-
-<script src="script.js?v=20"></script>
-<script src="dynamic.js?v=20"></script>
-</body></html>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site.js?v=1"></script>
+</body>
+</html>

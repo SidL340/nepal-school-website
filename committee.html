@@ -1,105 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>School Management Committee — Shree Nepal Secondary School</title>
-  <meta name="description" content="School Management Committee (SMC) members of Shree Nepal Secondary School, Rautahat, Nepal." />
-  <meta name="theme-color" content="#060d19" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20" />
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>समिति | श्री नेपाल माध्यमिक विद्यालय (Committee | Shree Nepal Secondary School)</title>
+<meta name="description" content="Shree Nepal Secondary School, Bishrampur, Brindaban-2, Rautahat. ECD to Class 12, NEB affiliated.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" type="image/svg+xml" href="images/logo.svg">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="nav-brand">
-      <img src="images/logo.png" alt="School Logo" onerror="this.style.display='none'">
-      <div class="nav-brand-text">
-        <span class="school-name"><span class="dyn-school-name">Shree Nepal Secondary School</span></span>
-        <span class="school-sub">Brindaban-02, Rautahat, Nepal</span>
-      </div>
-    </a>
-        <ul class="nav-links" id="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/academics">Academics</a></li>
-      <li><a href="/notices">Notices</a></li>
-      <li><a href="/sciencelab" class="nav-sciencelab">🔬 3D Science Lab</a></li>
-      <li><a href="/epustakalaya" class="nav-epustakalaya">📚 E-Library</a></li>
-      <li><a href="/faculty">Staff</a></li>
-      <li><a href="/committee" class="active">Committee</a></li>
-      <li><a href="/gallery">Gallery</a></li>
-      <li><a href="/links">Edu Links</a></li>
-      <li><a href="/contact">Contact</a></li>
-    </ul>
-    <div class="nav-right-actions">
-      <a href="/sciencelab" class="nav-quick-lab-btn" title="3D Science Lab">🔬 Lab</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<div class="page-hero">
-  <div class="container">
-    <div class="tag">Governance & Leadership</div>
-    <h1>School Management Committee</h1>
-    <p>Guiding our institution with visionary leadership, integrity, and dedication</p>
-  </div>
+<a class="skip" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+<header>
+<a class="brand" href="/"><img src="images/logo.svg" alt=""><span class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span></a>
+<nav><a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" aria-current="page" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></nav>
+<div class="tools"><button id="lang" type="button">English</button><button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
+</header>
+<main id="main">
+<div class="title"><h1  data-en="School Management Committee">विद्यालय व्यवस्थापन समिति</h1></div><section><div class="people" id="committee"><div class="person"><img src="images/web/chair.jpg" alt="Amindra Patel"><b  data-en="Amindra Patel">अमिन्द्र पटेल</b><span  data-en="Chairperson">अध्यक्ष</span></div></div></section>
+</main>
+<footer>
+<div class="split">
+<div><h3 class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3><p  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</p><p><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p><a class="phone " href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a></p></div>
+<div><p  data-en="Useful links">उपयोगी लिंक</p><p><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></p><p><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></p><p><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></p></div>
 </div>
-
-<section class="section" style="background:var(--navy)">
-  <div class="container">
-    <div class="glass-card smcbanner reveal" style="padding:2.5rem;text-align:center;margin-bottom:3rem;">
-      <div style="font-size:3rem;margin-bottom:1rem">🏛️</div>
-      <h2 style="color:var(--gold);margin-bottom:0.75rem">SMC Executive Governance</h2>
-      <p style="max-width:700px;margin:0 auto;font-size:1rem;color:var(--text-body);">
-        The School Management Committee oversees institutional strategy, academic standards, resource allocation, and welfare initiatives for <span class="dyn-school-name">Shree Nepal Secondary School</span>.
-      </p>
-    </div>
-
-    <!-- Pre-populated Default Committee Cards for instant load -->
-    <div class="grid-3" style="max-width:1100px;margin:0 auto">
-      <div class="glass-card member-card reveal visible" style="position:relative; text-align:center; padding:2.25rem 1.5rem 1.75rem; grid-column: 1 / -1; max-width: 420px; margin: 0 auto 2rem; border: 2px solid var(--gold); background: rgba(245, 158, 11, 0.1); overflow: visible !important;">
-        <div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#060d19;color:var(--gold-light);border:2px solid var(--gold);padding:5px 24px;border-radius:50px;font-size:0.92rem;font-weight:800;box-shadow:0 6px 25px rgba(0,0,0,0.85);z-index:10;white-space:nowrap;">अध्यक्ष (Chairperson)</div>
-        <img src="images/adhyaksha.jpg" class="member-photo" alt="Chairperson" style="width:120px;height:120px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;border:3px solid var(--gold);" onerror="this.outerHTML='<div style=\'width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:3rem;margin:0 auto 1rem;border:2px dashed var(--gold);\'>👤</div>'">
-        <div class="member-name" style="font-size:1.45rem;font-weight:700;color:var(--gold-light);">Mr. Amindra Patel</div>
-        <div class="member-role" style="display:none">अध्यक्ष</div>
-        <div style="margin-top:0.75rem;font-size:0.85rem;color:var(--text-body);">School Management Committee Lead (अध्यक्ष)</div>
-      </div>
-      <div class="glass-card member-card reveal visible" style="text-align:center; padding:2rem 1.5rem;">
-        <img src="images/member1.jpg" class="member-photo" alt="Committee Member" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;border:3px solid var(--gold);" onerror="this.outerHTML='<div style=\'width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 1rem;border:2px dashed var(--gold);\'>👤</div>'">
-        <div class="member-name" style="font-size:1.15rem;font-weight:700;color:var(--white);">Member Secretary</div>
-        <div class="member-role" style="color:var(--gold);font-size:0.9rem;font-weight:600;">Principal / Secretary</div>
-      </div>
-      <div class="glass-card member-card reveal visible" style="text-align:center; padding:2rem 1.5rem;">
-        <img src="images/member2.jpg" class="member-photo" alt="Parent Representative" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;border:3px solid var(--gold);" onerror="this.outerHTML='<div style=\'width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 1rem;border:2px dashed var(--gold);\'>👤</div>'">
-        <div class="member-name" style="font-size:1.15rem;font-weight:700;color:var(--white);">Parent Representative</div>
-        <div class="member-role" style="color:var(--gold);font-size:0.9rem;font-weight:600;">SMC Member</div>
-      </div>
-      <div class="glass-card member-card reveal visible" style="text-align:center; padding:2rem 1.5rem;">
-        <img src="images/member3.jpg" class="member-photo" alt="Community Representative" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 1rem;border:3px solid var(--gold);" onerror="this.outerHTML='<div style=\'width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 1rem;border:2px dashed var(--gold);\'>👤</div>'">
-        <div class="member-name" style="font-size:1.15rem;font-weight:700;color:var(--white);">Teacher Representative</div>
-        <div class="member-role" style="color:var(--gold);font-size:0.9rem;font-weight:600;">SMC Member</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026–2027 <span class="dyn-school-name">Shree Nepal Secondary School</span>. All Rights Reserved.</p>
-    </div>
-  </div>
+<small>© Shree Nepal Secondary School</small>
 </footer>
-
-<script src="script.js?v=20"></script>
-<script src="dynamic.js?v=20"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site.js?v=1"></script>
 </body>
 </html>

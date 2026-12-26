@@ -2,7 +2,11 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "redirects": [
-    { "source": "/hajiri", "destination": "https://hajirinepal.vercel.app", "permanent": false }
+    {
+      "source": "/hajiri",
+      "destination": "https://hajirinepal.vercel.app",
+      "permanent": false
+    }
   ],
   "rewrites": [
     {
@@ -15,19 +19,22 @@
       ],
       "destination": "/manage.html"
     },
-    { "source": "/admin", "destination": "/manage.html" },
-    { "source": "/manage", "destination": "/manage.html" },
-    { "source": "/sciencelab", "destination": "/sciencelab.html" },
-    { "source": "/academics", "destination": "/index.html" },
-    { "source": "/about", "destination": "/index.html" },
-    { "source": "/faculty", "destination": "/index.html" },
-    { "source": "/committee", "destination": "/index.html" },
-    { "source": "/notices", "destination": "/index.html" },
-    { "source": "/gallery", "destination": "/index.html" },
-    { "source": "/links", "destination": "/index.html" },
-    { "source": "/contact", "destination": "/index.html" },
-    { "source": "/epustakalaya", "destination": "/index.html" },
-    { "source": "/home", "destination": "/index.html" }
+    {
+      "source": "/admin",
+      "destination": "/manage.html"
+    },
+    {
+      "source": "/manage",
+      "destination": "/manage.html"
+    },
+    {
+      "source": "/sciencelab",
+      "destination": "/sciencelab.html"
+    },
+    {
+      "source": "/home",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {

@@ -1,147 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>About Us — Shree Nepal Secondary School</title>
-  <meta name="description" content="History, vision, mission and institutional profile of Shree Nepal Secondary School, Brindaban-02, Rautahat, Nepal." />
-  <meta name="theme-color" content="#060d19" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20" />
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-  <script src="firebase-config.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>हाम्रो बारेमा | श्री नेपाल माध्यमिक विद्यालय (About | Shree Nepal Secondary School)</title>
+<meta name="description" content="Shree Nepal Secondary School, Bishrampur, Brindaban-2, Rautahat. ECD to Class 12, NEB affiliated.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" type="image/svg+xml" href="images/logo.svg">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="nav-brand">
-      <img src="images/logo.png" alt="School Logo" onerror="this.style.display='none'">
-      <div class="nav-brand-text">
-        <span class="school-name"><span class="dyn-school-name">Shree Nepal Secondary School</span></span>
-        <span class="school-sub">Brindaban-02, Rautahat, Nepal</span>
-      </div>
-    </a>
-        <ul class="nav-links" id="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about" class="active">About</a></li>
-      <li><a href="/academics">Academics</a></li>
-      <li><a href="/notices">Notices</a></li>
-      <li><a href="/sciencelab" class="nav-sciencelab">🔬 3D Science Lab</a></li>
-      <li><a href="/epustakalaya" class="nav-epustakalaya">📚 E-Library</a></li>
-      <li><a href="/faculty">Staff</a></li>
-      <li><a href="/committee">Committee</a></li>
-      <li><a href="/gallery">Gallery</a></li>
-      <li><a href="/links">Edu Links</a></li>
-      <li><a href="/contact">Contact</a></li>
-    </ul>
-    <div class="nav-right-actions">
-      <a href="/sciencelab" class="nav-quick-lab-btn" title="3D Science Lab">🔬 Lab</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<div class="page-hero">
-  <div class="container">
-    <div class="tag">🏫 Who We Are</div>
-    <h1>About Our Institution</h1>
-    <p>A pillar of educational excellence in Rautahat, Madhesh Province, Nepal since 2007 B.S.</p>
-  </div>
+<a class="skip" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+<header>
+<a class="brand" href="/"><img src="images/logo.svg" alt=""><span class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span></a>
+<nav><a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" aria-current="page" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></nav>
+<div class="tools"><button id="lang" type="button">English</button><button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
+</header>
+<main id="main">
+<div class="title"><h1  data-en="About us">हाम्रो बारेमा</h1></div>
+<section class="split"><div><p id="about-text" data-en="Shree Nepal Secondary School is a community school in Bishrampur, Brindaban Municipality-2, Rautahat, teaching from ECD to Class 12.">श्री नेपाल माध्यमिक विद्यालय रौतहटको वृन्दावन नगरपालिका-२, विश्रामपुरमा रहेको सामुदायिक विद्यालय हो। यहाँ बाल विकासदेखि कक्षा १२ सम्म पढाइ हुन्छ।</p>
+<dl><div><dt  data-en="Established">स्थापना</dt><dd  data-en="2007 B.S.">२००७ वि.सं.</dd></div><div><dt  data-en="Affiliation">सम्बन्धन</dt><dd  data-en="National Examination Board (NEB)">राष्ट्रिय परीक्षा बोर्ड (NEB)</dd></div><div><dt  data-en="Levels">तह</dt><dd  data-en="ECD to Class 12">बाल विकास – कक्षा १२</dd></div></dl></div>
+<div><img src="images/web/students.jpg" alt="Students and teachers in front of the school"  class=""></div></section>
+<section class="mist"><div class="cols"><div class="prog"><h3  data-en="Vision">दृष्टिकोण</h3><p  data-en="To be a leading school in Madhesh Province whose graduates are capable and have strong moral values.">नैतिक मूल्य भएका सक्षम नागरिक तयार गर्ने मधेश प्रदेशको अग्रणी विद्यालय बन्ने।</p></div>
+<div class="prog"><h3  data-en="Mission">लक्ष्य</h3><p  data-en="Accessible, good-quality education supported by technology and the community.">प्रविधि र समुदायको सहकार्यमा सबैका लागि गुणस्तरीय शिक्षा।</p></div>
+<div class="prog"><h3  data-en="Values">मूल्य</h3><p  data-en="Integrity, discipline, inclusion, respect and service.">इमानदारी, अनुशासन, समावेशिता, सम्मान र सेवा।</p></div></div></section><section class="split"><div><h2  data-en="Principal">प्रधानाध्यापक</h2><h3 class="principal-name" data-en="Premlal Prasad Raut">प्रेमलाल प्रसाद राउत</h3></div><p class="quote principal-message" hidden></p></section>
+</main>
+<footer>
+<div class="split">
+<div><h3 class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3><p  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</p><p><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p><a class="phone " href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a></p></div>
+<div><p  data-en="Useful links">उपयोगी लिंक</p><p><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></p><p><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></p><p><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></p></div>
 </div>
-
-<!-- MISSION & PROFILE -->
-<section class="section">
-  <div class="container">
-    <div class="grid-2" style="align-items:start;">
-
-      <div class="glass-card reveal" style="padding:2.25rem;">
-        <div style="display:flex;align-items:center;gap:0.9rem;margin-bottom:1.35rem;">
-          <img src="images/logo.png" alt="Logo" style="width:55px;height:55px;border-radius:50%;border:2px solid var(--gold);object-fit:contain;" onerror="this.style.display='none'">
-          <div>
-            <h3 style="color:var(--gold-light);font-size:1.15rem;margin-bottom:0.1rem;"><span class="dyn-school-name">Shree Nepal Secondary School</span></h3>
-            <p style="color:var(--text-muted);font-size:0.8rem;margin:0;">Bishrampur, Brindaban-02, Rautahat</p>
-          </div>
-        </div>
-        <h2 style="color:var(--gold);margin-bottom:0.85rem;font-size:1.4rem;">Our Mission & Legacy</h2>
-        <p class="dyn-school-about" style="line-height:1.8;">
-          Shree Nepal Secondary School is committed to providing inclusive, high-quality education from Early Childhood Development (ECD) to Grade 12 (+2). Our mission is to empower students with knowledge, digital literacy, and moral leadership to build a brighter future for Nepal.
-        </p>
-        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:1.25rem;">
-          <span class="badge badge-gold">🎓 NEB Affiliated</span>
-          <span class="badge badge-blue">📍 Rautahat, Nepal</span>
-          <span class="badge badge-gold">✅ Govt. Registered</span>
-        </div>
-      </div>
-
-      <div class="glass-card reveal" style="padding:2.25rem;">
-        <h3 style="color:var(--gold-light);margin-bottom:1.25rem;font-size:1.15rem;">📋 Institutional Profile</h3>
-        <ul style="list-style:none;display:flex;flex-direction:column;gap:0;">
-          <li style="padding:0.8rem 0;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-            <strong style="color:var(--white);font-size:0.9rem;">School Name</strong>
-            <span style="color:var(--text-body);font-size:0.88rem;text-align:right;" class="dyn-school-name">Shree Nepal Secondary School</span>
-          </li>
-          <li style="padding:0.8rem 0;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-            <strong style="color:var(--white);font-size:0.9rem;">Location</strong>
-            <span style="color:var(--text-body);font-size:0.88rem;text-align:right;">Brindaban-02, Rautahat, Nepal</span>
-          </li>
-          <li style="padding:0.8rem 0;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-            <strong style="color:var(--white);font-size:0.9rem;">Affiliation</strong>
-            <span style="color:var(--text-body);font-size:0.88rem;text-align:right;">National Examination Board (NEB)</span>
-          </li>
-          <li style="padding:0.8rem 0;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-            <strong style="color:var(--white);font-size:0.9rem;">Education Level</strong>
-            <span style="color:var(--text-body);font-size:0.88rem;text-align:right;">ECD to Class 12 (+2)</span>
-          </li>
-          <li style="padding:0.8rem 0;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-            <strong style="color:var(--white);font-size:0.9rem;">+2 Streams</strong>
-            <span style="color:var(--text-body);font-size:0.88rem;text-align:right;">Management · Education · Humanities</span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- VISION, MISSION, VALUES -->
-<section class="section" style="background:var(--navy-mid);">
-  <div class="container">
-    <div class="section-header">
-      <div class="tag">Our Guiding Principles</div>
-      <h2>Vision, Mission & Values</h2>
-      <div class="gold-line"></div>
-    </div>
-    <div class="grid-3">
-      <div class="glass-card reveal" style="padding:2rem;text-align:center;border-top:4px solid var(--gold);">
-        <div style="font-size:2.75rem;margin-bottom:0.85rem;">🎯</div>
-        <h3 style="color:var(--gold-light);margin-bottom:0.65rem;font-size:1.1rem;">Our Vision</h3>
-        <p style="font-size:0.88rem;">To become a leading educational institution in Madhesh Province that produces globally competent graduates with strong moral values.</p>
-      </div>
-      <div class="glass-card reveal" style="padding:2rem;text-align:center;border-top:4px solid #0ea5e9;">
-        <div style="font-size:2.75rem;margin-bottom:0.85rem;">📋</div>
-        <h3 style="color:var(--gold-light);margin-bottom:0.65rem;font-size:1.1rem;">Our Mission</h3>
-        <p style="font-size:0.88rem;">To provide accessible, quality education through student-centered approaches, technology integration, and community partnership.</p>
-      </div>
-      <div class="glass-card reveal" style="padding:2rem;text-align:center;border-top:4px solid #2dd4bf;">
-        <div style="font-size:2.75rem;margin-bottom:0.85rem;">🌟</div>
-        <h3 style="color:var(--gold-light);margin-bottom:0.65rem;font-size:1.1rem;">Our Values</h3>
-        <p style="font-size:0.88rem;">Integrity · Discipline · Inclusivity · Innovation · Respect · Service to Nation and Community.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026–2027 <span class="dyn-school-name">Shree Nepal Secondary School</span> — All Rights Reserved &nbsp;|&nbsp; <a href="https://nepalssb.edu.np" style="color:var(--gold);">nepalssb.edu.np</a></p>
-    </div>
-  </div>
+<small>© Shree Nepal Secondary School</small>
 </footer>
-
-<script src="script.js?v=20"></script>
-<script src="dynamic.js?v=20"></script>
-</body></html>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site.js?v=1"></script>
+</body>
+</html>
