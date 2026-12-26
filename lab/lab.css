@@ -1,0 +1,673 @@
+/* ============================================================================
+   Shree Nepal Secondary School — 3D Virtual Science Lab (Redesigned 2026)
+   Design system: Signboard Blue (#143a7a), Building Yellow (#ebb91c),
+   Uniform Rose (#9e2f59), Cotton Paper (#fbf9f4), Crisp Lab Surface (#f3f6fa)
+   Typography: Eczar (Display), Mukta (Nepali + English UI), JetBrains Mono
+   Zero glassmorphic blur, pure single-frame 100vh desktop/smartboard layout,
+   and print-ready A4 CDC Practical Notebook styles.
+   ============================================================================ */
+
+:root {
+  --blue: #143a7a;
+  --blue-deep: #0e2857;
+  --blue-soft: #eaf0fa;
+  --cyan: #0369a1;
+  --cyan-soft: #e0f2fe;
+  --yellow: #ebb91c;
+  --yellow-soft: #fef6d8;
+  --rose: #9e2f59;
+  --rose-soft: #fceef3;
+  --green: #157347;
+  --green-soft: #e6f5ed;
+  --danger: #b42318;
+  --danger-soft: #fef2f1;
+  --paper: #fbf9f4;
+  --lab-bg: #eef2f7;
+  --white: #ffffff;
+  --ink: #18202c;
+  --muted: #4b5769;
+  --line: #d4dce8;
+  --line-strong: #b9c5d6;
+  --font-display: 'Eczar', Georgia, serif;
+  --font-body: 'Mukta', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 8px;
+  --radius-sm: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--lab-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.icon {
+  width: 16px; height: 16px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-sm { width: 14px; height: 14px; }
+.icon-lg { width: 20px; height: 20px; }
+
+:focus-visible {
+  outline: 3px solid rgba(158, 47, 89, 0.38);
+  outline-offset: 2px;
+}
+
+/* ── Top Signboard Lab Header (52px) ───────────────────────────────────────── */
+.lab-header {
+  height: 52px;
+  min-height: 52px;
+  background: var(--blue-deep);
+  color: var(--white);
+  border-bottom: 3px solid var(--yellow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  gap: 10px;
+  z-index: 60;
+}
+.lab-brand {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+}
+.lab-brand img {
+  width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+  background: var(--white); flex-shrink: 0;
+}
+.lab-title-group { min-width: 0; }
+.lab-title-group h1 {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; line-height: 1.15;
+  color: var(--white); display: flex; align-items: center; gap: 7px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lab-badge {
+  font-family: var(--font-body); font-size: 10.5px; font-weight: 700;
+  background: var(--yellow); color: var(--blue-deep);
+  padding: 1px 6px; border-radius: 4px; letter-spacing: 0.03em; text-transform: uppercase;
+}
+.lab-title-group p {
+  font-size: 11px; color: #cad8ef; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lab-top-controls {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.hud-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 32px; padding: 4px 10px; border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef3fb; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s;
+}
+.hud-btn:hover { background: rgba(255, 255, 255, 0.18); border-color: var(--yellow); color: var(--white); }
+.hud-btn.active { background: var(--blue); border-color: #7eb0f7; color: var(--white); }
+.hud-btn.btn-yellow {
+  background: var(--yellow); border-color: var(--yellow); color: var(--blue-deep); font-weight: 700;
+}
+.hud-btn.btn-yellow:hover { background: #f4c83a; }
+.hud-btn.btn-rose {
+  background: var(--rose); border-color: var(--rose); color: var(--white);
+}
+
+/* ── Class / Subject / Practical Selector Strip (46px) ─────────────────────── */
+.exp-bar {
+  min-height: 46px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  z-index: 50;
+}
+.filter-pills {
+  display: flex; align-items: center; gap: 4px;
+  overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+}
+.filter-pills::-webkit-scrollbar { display: none; }
+.filter-pill {
+  padding: 4px 10px; border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--paper); color: var(--muted);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; transition: all 0.15s;
+}
+.filter-pill:hover { border-color: var(--blue); color: var(--blue); }
+.filter-pill.active { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.filter-pill.marks-chip {
+  background: var(--yellow-soft); border-color: #ebd073; color: #7a5500;
+}
+.filter-pill.marks-chip.active {
+  background: var(--yellow); border-color: #c9920e; color: var(--blue-deep);
+}
+.exp-select-wrap {
+  display: flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1;
+}
+.exp-dropdown {
+  min-width: 240px; max-width: 390px; height: 34px;
+  padding: 3px 10px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-strong); background: var(--paper);
+  color: var(--blue-deep); font-size: 13px; font-weight: 600;
+  cursor: pointer;
+}
+.marks-indicator {
+  font-size: 11px; font-weight: 700; padding: 3px 8px;
+  border-radius: 999px; background: var(--rose-soft); color: var(--rose);
+  border: 1px solid #e6bfd0; white-space: nowrap;
+}
+
+/* ── Main Single-Frame Workspace Grid ──────────────────────────────────────── */
+.lab-workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 365px;
+  gap: 10px;
+  padding: 10px 12px;
+  overflow: hidden;
+}
+
+/* ── Left: 3D Lab Stage & Docked Bench Deck ────────────────────────────────── */
+.lab-viewport-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(14, 40, 87, 0.06);
+}
+.viewport-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  background: linear-gradient(180deg, #dde7f4 0%, #eef3f9 60%, #d8e1ec 100%);
+  overflow: hidden;
+}
+#three-canvas { width: 100%; height: 100%; display: block; outline: none; }
+
+/* Dr. Vigyan Assistant Card (Crisp white + signboard blue accent, zero blur) */
+.avatar-assistant-badge {
+  position: absolute; top: 10px; left: 10px; z-index: 20;
+  max-width: min(370px, calc(100% - 20px));
+  display: flex; align-items: flex-start; gap: 9px;
+  background: var(--white);
+  border: 1.5px solid var(--blue);
+  border-left: 4px solid var(--yellow);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  box-shadow: 0 4px 14px rgba(14, 40, 87, 0.14);
+}
+.avatar-icon-ring {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--blue); color: var(--yellow);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; border: 2px solid var(--yellow);
+}
+.avatar-info h4 {
+  font-size: 12px; font-weight: 800; color: var(--blue-deep);
+  display: flex; align-items: center; gap: 6px;
+}
+.avatar-info p {
+  font-size: 12px; color: var(--ink); line-height: 1.35; margin-top: 1px;
+}
+
+/* Practical Meta Tag (Top Right inside viewport) */
+.stage-meta-pill {
+  position: absolute; top: 10px; right: 10px; z-index: 18;
+  display: flex; align-items: center; gap: 6px;
+  background: var(--blue-deep); color: var(--white);
+  border-radius: var(--radius-sm); padding: 4px 9px;
+  font-size: 11.5px; font-weight: 700;
+  box-shadow: 0 3px 10px rgba(14, 40, 87, 0.18);
+}
+.stage-meta-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
+
+/* Observation Pill (Bottom of viewport) */
+.observation-pill {
+  position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 18;
+  display: flex; align-items: center; gap: 9px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius-sm);
+  padding: 6px 11px;
+  box-shadow: 0 3px 12px rgba(14, 40, 87, 0.12);
+}
+.obs-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--green); flex-shrink: 0;
+}
+.obs-text { font-size: 12.5px; font-weight: 700; color: var(--blue-deep); }
+.obs-nepali { font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+/* Optical Eyepiece Overlay (Microscope & Tissues) */
+.microscope-eyepiece-overlay {
+  position: absolute; top: 56px; right: 10px; z-index: 25;
+  width: 266px; background: var(--white);
+  border: 1.5px solid var(--blue); border-radius: var(--radius);
+  padding: 9px; box-shadow: 0 10px 26px rgba(14, 40, 87, 0.22);
+  display: flex; flex-direction: column; gap: 7px;
+  max-height: calc(100% - 110px); overflow-y: auto;
+}
+.eyepiece-title-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 5px; font-size: 11px; font-weight: 700; color: var(--blue-deep);
+}
+.stage-coord-badge {
+  font-family: var(--font-mono); font-size: 9.5px;
+  background: var(--blue-soft); color: var(--blue);
+  padding: 1px 5px; border-radius: 4px;
+}
+.focus-badge {
+  font-size: 9.5px; padding: 1px 5px; border-radius: 4px;
+  background: var(--yellow-soft); color: #7a5500; font-weight: 700;
+}
+.eyepiece-bezel {
+  position: relative; width: 196px; height: 196px; margin: 0 auto;
+  border-radius: 50%; border: 5px solid var(--blue-deep);
+  overflow: hidden; background: #0a1420; cursor: grab;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7);
+}
+.eyepiece-bezel:active { cursor: grabbing; }
+.eyepiece-bezel canvas { width: 100%; height: 100%; display: block; }
+.eyepiece-reticle {
+  position: absolute; inset: 0; pointer-events: none;
+  border-radius: 50%;
+  background:
+    linear-gradient(to right, transparent 49.6%, rgba(235,185,28,0.32) 49.6%, rgba(235,185,28,0.32) 50.4%, transparent 50.4%),
+    linear-gradient(to bottom, transparent 49.6%, rgba(235,185,28,0.32) 49.6%, rgba(235,185,28,0.32) 50.4%, transparent 50.4%);
+}
+.eyepiece-drag-hint {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  font-size: 9.5px; background: rgba(14,40,87,0.85); color: #fff;
+  padding: 1px 7px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+}
+.eyepiece-specimen-pills { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.spec-pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+  border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--paper); color: var(--muted); cursor: pointer;
+}
+.spec-pill.active { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.micro-adjusters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.adjuster-box {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 6px; padding: 5px; display: flex; flex-direction: column; gap: 4px;
+}
+.adjuster-label { font-size: 9.5px; font-weight: 700; color: var(--blue-deep); text-align: center; }
+.stage-dpad {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  max-width: 78px; margin: 0 auto;
+}
+.stage-btn {
+  height: 20px; border: 1px solid var(--line-strong); background: var(--white);
+  color: var(--blue-deep); border-radius: 3px; font-size: 9px; cursor: pointer;
+}
+.stage-btn:hover { background: var(--blue); color: var(--white); }
+.btn-up { grid-column: 2; grid-row: 1; }
+.btn-left { grid-column: 1; grid-row: 2; }
+.btn-down { grid-column: 2; grid-row: 3; }
+.btn-right { grid-column: 3; grid-row: 2; }
+.wheel-buttons-row { display: flex; gap: 2px; justify-content: center; }
+.focus-step-btn {
+  font-size: 9.5px; padding: 2px 4px; border: 1px solid var(--line-strong);
+  background: var(--white); color: var(--blue-deep); border-radius: 3px; cursor: pointer;
+}
+.organelle-info-box {
+  background: var(--blue-soft); border: 1px solid #c9d8f0;
+  border-radius: 5px; padding: 5px 7px; font-size: 11px;
+}
+.organelle-info-box h5 { color: var(--blue-deep); font-size: 11px; font-weight: 800; }
+.organelle-info-box p { color: var(--ink); font-size: 10.5px; line-height: 1.3; }
+
+/* Docked Bench Action Deck */
+.lab-bench-deck {
+  background: var(--paper);
+  border-top: 2px solid var(--blue);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.deck-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.deck-step-badge {
+  display: flex; align-items: center; gap: 8px; font-size: 13px;
+  font-weight: 700; color: var(--blue-deep); min-width: 0;
+}
+.deck-step-badge .num {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--yellow); color: var(--blue-deep);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12.5px; flex-shrink: 0;
+  border: 1.5px solid #c9920e;
+}
+.deck-step-voice-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--blue-soft); color: var(--blue);
+  border: 1.5px solid #b9cdee; border-radius: var(--radius-sm);
+  padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; flex-shrink: 0;
+}
+.deck-step-voice-btn:hover { background: var(--blue); color: var(--white); }
+
+.action-buttons-wrap {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.action-buttons-wrap button {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 5px 12px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-strong);
+  background: var(--white); color: var(--blue-deep);
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.action-buttons-wrap button:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+.action-buttons-wrap button.btn-primary,
+.action-buttons-wrap button.primary { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.action-buttons-wrap button.btn-primary:hover:not(:disabled),
+.action-buttons-wrap button.primary:hover:not(:disabled) { background: var(--blue-deep); }
+.action-buttons-wrap button.gold { background: var(--yellow); border-color: #c9920e; color: var(--blue-deep); }
+.action-buttons-wrap button.danger { background: var(--danger-soft); border-color: #f3c6c2; color: var(--danger); }
+.action-buttons-wrap button span.sub { font-weight: 500; font-size: 11px; opacity: 0.85; }
+.action-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 33px; padding: 5px 11px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-strong);
+  background: var(--white); color: var(--blue-deep);
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.action-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-soft); }
+.action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.action-btn.primary { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.action-btn.primary:hover:not(:disabled) { background: var(--blue-deep); }
+.action-btn.gold { background: var(--yellow); border-color: #c9920e; color: var(--blue-deep); }
+.action-btn.danger { background: var(--danger-soft); border-color: #f3c6c2; color: var(--danger); }
+
+/* ── Right Sidebar (Calculations + Equipment Rack) ─────────────────────────── */
+.lab-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+.calc-panel, .rack-panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 6px rgba(14, 40, 87, 0.05);
+}
+.calc-panel { flex-shrink: 0; max-height: 44%; overflow-y: auto; }
+.rack-panel { flex: 1; min-height: 0; overflow: hidden; }
+
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding-bottom: 7px; margin-bottom: 8px;
+  border-bottom: 1.5px solid var(--lab-bg);
+  font-size: 13px; font-weight: 800; color: var(--blue-deep);
+}
+.panel-title span.label { display: inline-flex; align-items: center; gap: 6px; }
+.panel-title .tag {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+  border-radius: 999px; background: var(--yellow-soft);
+  color: #7a5500; border: 1px solid #ebd073;
+}
+
+.slider-group { margin-bottom: 8px; }
+.slider-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11.5px; font-weight: 700; color: var(--ink); margin-bottom: 3px;
+}
+.slider-val { font-family: var(--font-mono); color: var(--blue); font-size: 11.5px; }
+input[type="range"].custom-range, .custom-range {
+  width: 100%; accent-color: var(--blue); cursor: pointer;
+}
+.formula-box {
+  background: var(--paper); border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px; font-family: var(--font-mono);
+  font-size: 11px; color: var(--ink); line-height: 1.55;
+}
+.formula-row { display: flex; justify-content: space-between; gap: 8px; }
+.formula-val { font-weight: 700; color: var(--blue); }
+
+/* Searchable Equipment & Reagent Rack */
+.search-input-wrap { position: relative; margin-bottom: 8px; }
+.search-input-wrap .search-icon {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); pointer-events: none; display: flex;
+}
+#rack-search-input {
+  width: 100%; padding: 6px 10px 6px 30px; min-height: 33px;
+  border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: 12.5px;
+}
+#rack-search-input:focus { outline: none; border-color: var(--blue); background: var(--white); }
+
+.equipment-grid {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: grid; grid-template-columns: 1fr; gap: 6px; padding-right: 2px;
+}
+.eq-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 9px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line); background: var(--paper);
+  cursor: pointer; text-align: left; width: 100%;
+  transition: border-color 0.15s, background 0.15s;
+}
+.eq-item:hover:not(.is-placed) { border-color: var(--blue); background: var(--blue-soft); }
+.eq-item.is-next {
+  border-color: #c9920e; background: var(--yellow-soft);
+  box-shadow: 0 0 0 2px rgba(235, 185, 28, 0.25);
+}
+.eq-item.is-placed {
+  border-color: #b7e1c9; background: var(--green-soft); opacity: 0.78;
+}
+.eq-icon {
+  width: 30px; height: 30px; border-radius: 6px;
+  background: var(--white); border: 1px solid var(--line);
+  color: var(--blue); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 14px; font-weight: 800;
+}
+.eq-item.is-next .eq-icon { background: var(--yellow); color: var(--blue-deep); border-color: #c9920e; }
+.eq-item.is-placed .eq-icon { background: var(--green); color: var(--white); border-color: var(--green); }
+.eq-info { flex: 1; min-width: 0; }
+.eq-info strong { display: block; font-size: 12px; font-weight: 700; color: var(--blue-deep); line-height: 1.25; }
+.eq-info span { display: block; font-size: 11px; color: var(--muted); line-height: 1.25; }
+.eq-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+  background: var(--white); color: var(--blue); border: 1px solid var(--line);
+  white-space: nowrap; flex-shrink: 0;
+}
+.eq-item.is-next .eq-badge { background: var(--blue-deep); color: var(--yellow); border-color: var(--blue-deep); }
+.eq-item.is-placed .eq-badge { background: var(--green); color: var(--white); border-color: var(--green); }
+
+/* ── Real RDKit 2D Chemical Structure Wells ────────────────────────────────── */
+.chem-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px; margin: 10px 0;
+}
+.chem-card {
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 8px; text-align: center;
+}
+.chem-svg-well {
+  background: #ffffff; border: 1px solid #e5e7eb; border-radius: 6px;
+  padding: 6px; margin-bottom: 5px; display: flex;
+  align-items: center; justify-content: center; min-height: 86px;
+}
+.chem-svg-well img, .chem-svg-well svg {
+  max-width: 100%; max-height: 84px; object-fit: contain; display: block;
+}
+.chem-card strong { display: block; font-size: 12px; color: var(--blue-deep); line-height: 1.2; }
+.chem-card span { display: block; font-size: 10.5px; color: var(--muted); font-family: var(--font-mono); }
+
+/* ── Slide-out Theory, Viva & CDC Practical Drawer ─────────────────────────── */
+.theory-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(460px, 100vw); background: var(--white);
+  border-left: 3px solid var(--blue);
+  box-shadow: -10px 0 36px rgba(14, 40, 87, 0.22);
+  z-index: 120; display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform 0.22s ease;
+}
+.theory-drawer.open { transform: translateX(0); }
+.drawer-header {
+  background: var(--blue-deep); color: var(--white);
+  padding: 13px 16px; border-bottom: 3px solid var(--yellow);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.drawer-header h3 { font-family: var(--font-display); font-size: 18px; line-height: 1.2; }
+.drawer-close {
+  background: transparent; border: 1px solid rgba(255,255,255,0.35);
+  color: var(--white); width: 32px; height: 32px; border-radius: 6px;
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.drawer-body {
+  flex: 1; overflow-y: auto; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  font-size: 13.5px; line-height: 1.55; color: var(--ink);
+}
+.theory-section h4 {
+  font-size: 13.5px; font-weight: 800; color: var(--blue-deep);
+  margin-bottom: 4px; border-bottom: 1.5px solid var(--lab-bg); padding-bottom: 2px;
+}
+.eq-box {
+  background: var(--blue-soft); border: 1px solid #c9d8f0;
+  border-left: 3px solid var(--blue); border-radius: var(--radius-sm);
+  padding: 8px 10px; font-family: var(--font-mono); font-size: 12px;
+  color: var(--blue-deep); font-weight: 600; overflow-x: auto;
+}
+.viva-qna {
+  background: var(--paper); border: 1px solid var(--line);
+  border-left: 3px solid var(--rose); border-radius: var(--radius-sm);
+  padding: 8px 10px; margin-bottom: 6px;
+}
+.viva-qna strong { display: block; color: var(--blue-deep); margin-bottom: 2px; }
+.viva-qna p { color: var(--muted); font-size: 12.5px; }
+
+/* ── CDC Practical Notebook Modal (Printable A4!) ──────────────────────────── */
+dialog.notebook-dialog {
+  margin: auto; border: 1.5px solid var(--blue); border-radius: var(--radius);
+  padding: 0; width: min(860px, calc(100vw - 20px)); max-height: 92vh;
+  background: var(--white); color: var(--ink);
+  box-shadow: 0 24px 64px rgba(14, 40, 87, 0.35);
+}
+dialog.notebook-dialog::backdrop { background: rgba(14, 40, 87, 0.6); }
+.nb-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 11px 16px; background: var(--blue-deep);
+  color: var(--white); border-bottom: 3px solid var(--yellow);
+  flex-wrap: wrap;
+}
+.nb-toolbar h3 { font-family: var(--font-display); font-size: 18px; }
+.nb-scroll { max-height: calc(92vh - 60px); overflow-y: auto; padding: 18px; background: var(--lab-bg); }
+.nb-sheet {
+  background: var(--white); border: 1px solid var(--line);
+  padding: 22px 26px; max-width: 794px; margin: 0 auto;
+  font-size: 13.5px; line-height: 1.55; color: #111;
+}
+.nb-head {
+  display: flex; align-items: center; gap: 14px;
+  border-bottom: 2.5px solid var(--blue); padding-bottom: 10px; margin-bottom: 12px;
+}
+.nb-head img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.nb-head h2 { font-family: var(--font-display); font-size: 20px; color: var(--blue-deep); line-height: 1.2; }
+.nb-head p { font-size: 12px; color: var(--muted); }
+.nb-meta-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px; padding: 8px 10px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 4px; margin-bottom: 14px; font-size: 12px;
+}
+.nb-meta-grid label { display: block; font-size: 10.5px; font-weight: 700; color: var(--blue); text-transform: uppercase; }
+.nb-meta-grid input {
+  width: 100%; border: none; border-bottom: 1px solid #999;
+  background: transparent; font-size: 12.5px; padding: 2px 0; color: #111;
+}
+.nb-section { margin-bottom: 12px; }
+.nb-section h4 {
+  font-size: 13px; font-weight: 800; color: var(--blue-deep);
+  text-transform: uppercase; letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--line); padding-bottom: 2px; margin-bottom: 5px;
+}
+.nb-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+.nb-table th, .nb-table td { border: 1px solid #9aa7b8; padding: 5px 8px; text-align: left; }
+.nb-table th { background: var(--blue-soft); color: var(--blue-deep); font-weight: 700; }
+.nb-sign-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+  margin-top: 26px; padding-top: 10px; text-align: center; font-size: 12px;
+}
+.nb-sign-row span { display: block; border-top: 1px dashed #666; padding-top: 4px; }
+
+/* ── Observation Data Table inside Calc Panel (for CDC Practicals) ─────────── */
+.mini-obs-table {
+  width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px;
+}
+.mini-obs-table th, .mini-obs-table td {
+  border: 1px solid var(--line); padding: 3px 5px; text-align: left;
+}
+.mini-obs-table th { background: var(--blue-soft); color: var(--blue-deep); font-weight: 700; }
+
+/* ── Responsive Tablet / Mobile ────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  html, body { height: auto; min-height: 100vh; overflow-y: auto; }
+  .lab-workspace { grid-template-columns: 1fr; height: auto; overflow: visible; }
+  .viewport-canvas-wrap { height: 390px; min-height: 360px; }
+  .calc-panel { max-height: none; }
+  .rack-panel { max-height: 460px; }
+  .exp-bar { flex-wrap: wrap; }
+  .exp-dropdown { min-width: 100%; max-width: 100%; }
+  .nb-meta-grid { grid-template-columns: repeat(2, 1fr); }
+  .microscope-eyepiece-overlay { width: 224px; top: auto; bottom: 52px; }
+}
+@media (max-width: 600px) {
+  .lab-header { height: auto; flex-wrap: wrap; padding: 8px 10px; }
+  .lab-top-controls { flex-wrap: wrap; }
+  .avatar-assistant-badge { max-width: calc(100% - 20px); }
+  .stage-meta-pill { display: none; }
+  .nb-sheet { padding: 14px; }
+}
+
+/* ── Clean A4 Print Layout for CDC Practical File ──────────────────────────── */
+@media print {
+  body > *:not(dialog.notebook-dialog) { display: none !important; }
+  dialog.notebook-dialog {
+    display: block !important; position: static !important;
+    width: 100% !important; max-width: none !important; max-height: none !important;
+    border: none !important; box-shadow: none !important; margin: 0 !important;
+  }
+  .nb-toolbar { display: none !important; }
+  .nb-scroll { max-height: none !important; overflow: visible !important; padding: 0 !important; background: #fff !important; }
+  .nb-sheet { border: none !important; padding: 0 !important; max-width: none !important; }
+  .nb-meta-grid input { border-bottom-color: #333 !important; }
+  @page { size: A4 portrait; margin: 14mm; }
+}

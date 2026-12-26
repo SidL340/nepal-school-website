@@ -1,0 +1,7 @@
+RDKit General Skill License & Attribution Notice
+Recorded: 2026-12-26T09:56+05:45 (Nepal Time)
+
+User notified of the terms of use for tools and data sources used by rdkit-general:
+- RDKit: BSD 3-Clause License (Landrum et al., https://www.rdkit.org)
+- OPSIN: Apache 2.0 License (https://opsin.ch.cam.ac.uk)
+- PubChem PUG REST: Citation Guidelines (https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines)

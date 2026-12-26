@@ -252,11 +252,11 @@
   const canvas = document.getElementById('three-canvas');
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x060f24);
-  scene.fog = new THREE.FogExp2(0x060f24, 0.022);
+  scene.background = new THREE.Color(0xdbe7f5);
+  scene.fog = new THREE.FogExp2(0xdbe7f5, 0.015);
 
   const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-  camera.position.set(0, 3.4, 7.8);
+  camera.position.set(0, 3.25, 8.6);
 
   const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(container.clientWidth, container.clientHeight);
@@ -285,7 +285,7 @@
 
   document.getElementById('cam-reset-btn').addEventListener('click', () => {
     controls.reset();
-    camera.position.set(0, 3.4, 7.8);
+    camera.position.set(0, 3.25, 8.6);
     controls.target.set(0, 1.25, 0);
   });
 
@@ -314,12 +314,12 @@
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = '#f1f5f9';
     ctx.fillRect(4, 4, 120, 120);
     ctx.fillRect(132, 132, 120, 120);
-    ctx.fillStyle = '#0b1329';
+    ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(132, 4, 120, 120);
     ctx.fillRect(4, 132, 120, 120);
     const tex = new THREE.CanvasTexture(c);
@@ -386,9 +386,9 @@
   floor.receiveShadow = true;
   roomGroup.add(floor);
 
-  // Back Wall
+  // Back Wall (bright sunlit cream/blue school lab wall)
   const wallGeo = new THREE.PlaneGeometry(24, 10);
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xeef3fa, roughness: 0.92 });
   const backWall = new THREE.Mesh(wallGeo, wallMat);
   backWall.position.set(0, 5, -7);
   roomGroup.add(backWall);
@@ -407,18 +407,18 @@
   ptChart.position.set(3.5, 4.2, -6.9);
   roomGroup.add(ptChart);
 
-  // Laboratory Workbench Table (High contrast slate top with beveled edges)
+  // Laboratory Workbench Table (High-contrast slate granite top)
   const tableTopGeo = new THREE.BoxGeometry(11.5, 0.25, 4.6);
-  const tableTopMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 });
+  const tableTopMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.2 });
   const tableTop = new THREE.Mesh(tableTopGeo, tableTopMat);
   tableTop.position.set(0, 0.85, 0);
   tableTop.receiveShadow = true;
   tableTop.castShadow = true;
   roomGroup.add(tableTop);
 
-  // Workbench Cabinets
+  // Workbench Cabinets (warm teak wood school bench)
   const cabinetGeo = new THREE.BoxGeometry(11.0, 0.85, 4.2);
-  const cabinetMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.7 });
+  const cabinetMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.72 });
   const cabinet = new THREE.Mesh(cabinetGeo, cabinetMat);
   cabinet.position.set(0, 0.425, 0);
   cabinet.receiveShadow = true;
@@ -476,9 +476,9 @@
     roomGroup.add(bGroup);
   }
 
-  // 3D Avatar Assistant "Dr. Vigyan / विज्ञान साथी" at corner of bench
+  // 3D Avatar Assistant "Dr. Vigyan / विज्ञान साथी" framed cleanly on left side
   const avatarGroup = new THREE.Group();
-  avatarGroup.position.set(-4.5, 0, 0.6);
+  avatarGroup.position.set(-4.35, 0, -1.6);
 
   // Body / Lab Coat
   const coatGeo = new THREE.CylinderGeometry(0.35, 0.5, 1.6, 16);
@@ -530,13 +530,17 @@
   labGroup.position.set(0, 0.98, 0); // Sits cleanly on the bench top!
   scene.add(labGroup);
 
-  // Subtle Idle Animation
+  // Subtle Idle Animation (+ active CDC practical animation hook)
   let clock = new THREE.Clock();
   let avatarTime = 0;
+  let cdcAnimFn = null;
   function animate() {
     requestAnimationFrame(animate);
-    const delta = clock.getDelta();
+    const delta = Math.min(clock.getDelta(), 0.08);
     avatarTime += delta;
+    if (typeof cdcAnimFn === 'function') {
+      try { cdcAnimFn(delta); } catch (e) {}
+    }
     if (avatarGroup) {
       avatarGroup.position.y = Math.sin(avatarTime * 1.5) * 0.02;
       if (typeof isCharacterSpeaking !== 'undefined' && isCharacterSpeaking) {
@@ -668,49 +672,51 @@
     if (currentStepEn) speakText(currentStepEn, currentStepNe);
   });
 
-  // Equipment Rack Renderer
+  // Equipment Rack Renderer (safe DOM, works for both legacy & CDC scenes)
   function renderRack(items, activeStage, onSelect) {
-    function update(q = '') {
-      const query = q.toLowerCase().trim();
-      const filtered = items.filter(it => it.en.toLowerCase().includes(query) || it.ne.toLowerCase().includes(query));
+    let curStage = activeStage || 0;
+    let curQuery = '';
+    items.forEach((it, idx) => { if (it.stage === undefined) it.stage = idx; });
+
+    function update(arg) {
+      if (typeof arg === 'number') curStage = arg;
+      else if (typeof arg === 'string') curQuery = arg;
+      const query = curQuery.toLowerCase().trim();
+      const filtered = items.filter(it => (it.en || '').toLowerCase().includes(query) || (it.ne || '').toLowerCase().includes(query));
       rackCountTag.textContent = `${filtered.length} items`;
 
-      rackList.innerHTML = filtered.map(item => {
-        const isDone = item.stage < activeStage;
-        const isCurrent = item.stage === activeStage;
-        const isLocked = item.stage > activeStage;
-
-        const badgeClass = isDone ? 'badge-bench' : isCurrent ? 'badge-pick' : 'badge-locked';
-        const badgeText = isDone ? '✓ On Bench' : isCurrent ? `👉 ${item.stage + 1}. Pick` : `🔒 Step ${item.stage + 1}`;
-
-        return `
-          <div class="eq-card ${isDone ? 'on-bench' : isCurrent ? 'current-step-card' : 'locked-card'}" data-stage="${item.stage}">
-            <div class="eq-card-left">
-              <span class="eq-icon">${item.icon}</span>
-              <div class="eq-names">
-                <h5>${item.en}</h5>
-                <p>${item.ne}</p>
-              </div>
-            </div>
-            <span class="eq-badge ${badgeClass}">${badgeText}</span>
-          </div>
-        `;
-      }).join('');
-
-      rackList.querySelectorAll('.eq-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const stg = parseInt(card.dataset.stage);
-          const sel = items.find(it => it.stage === stg);
-          if (sel && onSelect) onSelect(sel, stg);
+      rackList.replaceChildren(...filtered.map(item => {
+        const isDone = item.stage < curStage;
+        const isCurrent = item.stage === curStage;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'eq-item ' + (isDone ? 'is-placed' : isCurrent ? 'is-next' : '');
+        const ic = document.createElement('span');
+        ic.className = 'eq-icon';
+        ic.textContent = isDone ? '✓' : (item.icon || String(item.stage + 1));
+        const info = document.createElement('div');
+        info.className = 'eq-info';
+        const st = document.createElement('strong');
+        st.textContent = item.en || '';
+        const sp = document.createElement('span');
+        sp.textContent = item.ne || '';
+        info.append(st, sp);
+        const badge = document.createElement('span');
+        badge.className = 'eq-badge';
+        badge.textContent = isDone ? 'Placed' : isCurrent ? 'Pick' : `Step ${item.stage + 1}`;
+        btn.append(ic, info, badge);
+        btn.addEventListener('click', () => {
+          if (onSelect) onSelect(item, item.stage);
         });
-      });
+        return btn;
+      }));
     }
 
     if (rackSearch) {
       rackSearch.value = '';
       rackSearch.oninput = (e) => update(e.target.value);
     }
-    update();
+    update(curStage);
     return update;
   }
 
@@ -3415,56 +3421,120 @@
   }
 
   // ════════════════════════════════════════════════════════════════════════════
-  // ── 5. Experiment Loader & Filter Controller ──────────────────────────────
+  // ── 5. CDC 35-Practical Loader & Filter Controller ────────────────────────
   // ════════════════════════════════════════════════════════════════════════════
-  function loadExperiment(id) {
-    // Eyepiece overlay visible ONLY for microscope
-    const eyepiece = document.getElementById('microscope-eyepiece-overlay');
-    if (eyepiece) eyepiece.style.display = (id === 'microscope') ? 'flex' : 'none';
+  const ALL_PRACTICALS = Array.isArray(window.SNSS_PRACTICALS) ? window.SNSS_PRACTICALS : [];
+  let activePractical = null;
 
-    updateTheoryDrawer(id);
-
-    if (id === 'co2_prep') setupCO2Experiment();
-    else if (id === 'nh3_prep') setupNH3Experiment();
-    else if (id === 'titration') setupTitrationExperiment();
-    else if (id === 'ohms_law') setupOhmsExperiment();
-    else if (id === 'archimedes') setupArchimedesExperiment();
-    else if (id === 'prism') setupPrismExperiment();
-    else if (id === 'microscope') setupMicroscopeExperiment();
-    else if (id === 'human_heart') setupHeartExperiment();
-    else if (id === 'digestive_system') setupDigestiveExperiment();
-    else if (id === 'blood_testing') setupBloodTestExperiment();
+  function populateSelect(filter = 'all') {
+    const groups = [
+      ['class8', 'Class 8 · 50 Internal Marks (10 Practicals)'],
+      ['class9', 'Class 9 · 25 Internal Marks (10 Practicals)'],
+      ['class10', 'Class 10 / SEE · 25 Internal Marks'],
+      ['bonus', 'Bonus 3D Explorers (Enrichment)']
+    ];
+    expSelect.replaceChildren();
+    let firstId = '';
+    groups.forEach(([gk, gLabel]) => {
+      const rows = ALL_PRACTICALS.filter(p => {
+        if (p.grade !== gk) return false;
+        if (filter === 'all') return true;
+        if (['class8', 'class9', 'class10', 'bonus'].includes(filter)) return p.grade === filter;
+        return p.subject === filter;
+      });
+      if (!rows.length) return;
+      const og = document.createElement('optgroup');
+      og.label = gLabel;
+      rows.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.num} — ${p.titleEn}`;
+        og.appendChild(opt);
+        if (!firstId) firstId = p.id;
+      });
+      expSelect.appendChild(og);
+    });
+    return firstId;
   }
 
-  expSelect.addEventListener('change', (e) => {
-    loadExperiment(e.target.value);
-  });
+  function loadExperiment(id) {
+    const p = (window.SNSS_PRACTICAL_BY_ID && window.SNSS_PRACTICAL_BY_ID[id]) ||
+      ALL_PRACTICALS.find(x => x.legacyId === id) ||
+      ALL_PRACTICALS[0];
+    if (!p) return;
 
-  // Category Filter Pills
+    activePractical = p;
+    cdcAnimFn = null;
+    window.SNSS_LAST_OBS = null;
+
+    const legacyId = p.engine === 'legacy' ? p.legacyId : null;
+    const eyepiece = document.getElementById('microscope-eyepiece-overlay');
+    if (eyepiece) eyepiece.style.display = (legacyId === 'microscope') ? 'flex' : 'none';
+
+    const marksEl = document.getElementById('active-marks-badge');
+    if (marksEl) {
+      marksEl.textContent = p.grade === 'class8' ? 'Class 8 · 50 Marks'
+        : p.grade === 'class9' ? 'Class 9 · 25 Marks'
+        : p.grade === 'class10' ? 'Class 10 · 25 Marks'
+        : 'Bonus 3D Explorer';
+    }
+    const metaEl = document.getElementById('stage-meta-text');
+    if (metaEl) metaEl.textContent = `CDC ${p.num} · ${p.subject.toUpperCase()}`;
+
+    if (window.SNSSNotebook) window.SNSSNotebook.renderTheoryDrawer(p);
+    if (expSelect.value !== p.id) expSelect.value = p.id;
+
+    if (p.engine === 'legacy') {
+      if (legacyId === 'co2_prep') setupCO2Experiment();
+      else if (legacyId === 'nh3_prep') setupNH3Experiment();
+      else if (legacyId === 'titration') setupTitrationExperiment();
+      else if (legacyId === 'ohms_law') setupOhmsExperiment();
+      else if (legacyId === 'archimedes') setupArchimedesExperiment();
+      else if (legacyId === 'prism') setupPrismExperiment();
+      else if (legacyId === 'microscope') setupMicroscopeExperiment();
+      else if (legacyId === 'human_heart') setupHeartExperiment();
+      else if (legacyId === 'digestive_system') setupDigestiveExperiment();
+      else if (legacyId === 'blood_testing') setupBloodTestExperiment();
+    } else if (window.SNSSCDCEngine) {
+      labGroup.clear();
+      const g = new THREE.Group();
+      labGroup.add(g);
+      cdcAnimFn = window.SNSSCDCEngine.mount(p, {
+        activeGroup: g,
+        renderRack,
+        setStep,
+        setObservation,
+        speakText,
+        playClink,
+        playBubbleSound,
+        playPourSound,
+        playHissSound,
+        playFlameSound,
+        playSuccess
+      });
+    }
+  }
+
+  expSelect.addEventListener('change', (e) => loadExperiment(e.target.value));
+
   document.querySelectorAll('.filter-pill').forEach(pill => {
     pill.addEventListener('click', () => {
       document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
       pill.classList.add('active');
-      const f = pill.dataset.filter;
-      if (f === 'chem') expSelect.value = 'co2_prep';
-      else if (f === 'phys') expSelect.value = 'ohms_law';
-      else if (f === 'bio') expSelect.value = 'microscope';
-      else if (f === 'class10') expSelect.value = 'co2_prep';
-      else if (f === 'class9') expSelect.value = 'archimedes';
-      else if (f === 'class8') expSelect.value = 'titration';
-      loadExperiment(expSelect.value);
+      const firstId = populateSelect(pill.dataset.filter);
+      if (firstId) loadExperiment(firstId);
     });
   });
 
-  // ── 6. Fullscreen & Theory Drawer ─────────────────────────────────────────
+  // ── 6. Fullscreen, Theory Drawer & Printable CDC Notebook ─────────────────
   const smartboardBtn = document.getElementById('smartboard-btn');
   smartboardBtn.addEventListener('click', () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
-      smartboardBtn.textContent = '⛶ Exit Fullscreen';
+      smartboardBtn.textContent = 'Exit Fullscreen';
     } else {
       document.exitFullscreen().catch(() => {});
-      smartboardBtn.textContent = '⛶ Fullscreen';
+      smartboardBtn.textContent = 'Fullscreen';
     }
   });
 
@@ -3476,79 +3546,17 @@
     theoryDrawer.classList.remove('open');
   });
 
-  function updateTheoryDrawer(expId) {
-    const titleEl = document.getElementById('drawer-exp-title');
-    const contentEl = document.getElementById('drawer-content');
-
-    const theories = {
-      co2_prep: {
-        title: 'Carbon Dioxide Gas (CO₂) · कार्बन डाइअक्साइड',
-        html: `
-          <div class="viva-qna">
-            <strong>Principle / सिद्धान्त:</strong>
-            <p>CaCO₃ + 2HCl ➔ CaCl₂ + H₂O + CO₂↑</p>
-          </div>
-          <div class="viva-qna">
-            <strong>Q1. Why is CO₂ collected by upward displacement of air?</strong>
-            <p>CO₂ has a vapor density of 22, making it 1.5 times heavier than air (air V.D. ≈ 14.4). Hence it settles down, displacing air upwards.</p>
-          </div>
-          <div class="viva-qna">
-            <strong>Q2. Why does lime water turn milky?</strong>
-            <p>Formation of insoluble Calcium Carbonate precipitate: Ca(OH)₂ + CO₂ ➔ CaCO₃↓ + H₂O.</p>
-          </div>
-        `
-      },
-      nh3_prep: {
-        title: 'Ammonia Gas (NH₃) · एमोनिया ग्यास',
-        html: `
-          <div class="viva-qna">
-            <strong>Principle / सिद्धान्त:</strong>
-            <p>2NH₄Cl + Ca(OH)₂ ─(Heat)─➔ CaCl₂ + 2H₂O + 2NH₃↑</p>
-          </div>
-          <div class="viva-qna">
-            <strong>Q1. Why is the hard glass tube slanted downwards?</strong>
-            <p>During the reaction, water vapor condenses near the mouth. If slanted upwards, condensed water droplets would flow back onto the red-hot glass, causing it to crack.</p>
-          </div>
-          <div class="viva-qna">
-            <strong>Q2. How is Ammonia tested with HCl?</strong>
-            <p>A glass rod dipped in concentrated HCl produces dense white fumes of Ammonium Chloride: NH₃ + HCl ➔ NH₄Cl↑.</p>
-          </div>
-        `
-      },
-      microscope: {
-        title: 'Compound Microscope & Cell Biology · कोष जीवविज्ञान',
-        html: `
-          <div class="viva-qna">
-            <strong>Magnification Formula:</strong>
-            <p>Total Magnification = Ocular Lens Power (10x) × Objective Lens Power (10x / 40x / 100x).</p>
-          </div>
-          <div class="viva-qna">
-            <strong>Plant Cell vs Animal Cell Differences:</strong>
-            <p>• Plant Cell: Rigid cellulose cell wall, large central vacuole, chloroplasts.<br/>• Animal Cell: Flexible plasma membrane, small temporary vacuoles, prominent centrosome.</p>
-          </div>
-        `
-      },
-      blood_testing: {
-        title: 'ABO & Rh Blood Group Testing · रगत समूह पहिचान',
-        html: `
-          <div class="viva-qna">
-            <strong>Agglutination Principle:</strong>
-            <p>When RBC surface antigens meet their corresponding antibody (Antigen A + Anti-A, or Antigen B + Anti-B), clumping (agglutination) occurs.</p>
-          </div>
-          <div class="viva-qna">
-            <strong>Universal Donor & Recipient:</strong>
-            <p>• O- is Universal Donor (no A, B, or Rh antigens on RBC).<br/>• AB+ is Universal Recipient (no plasma antibodies against A, B, or Rh).</p>
-          </div>
-        `
+  const nbBtn = document.getElementById('open-notebook-btn');
+  if (nbBtn) {
+    nbBtn.addEventListener('click', () => {
+      if (window.SNSSNotebook && activePractical) {
+        window.SNSSNotebook.open(activePractical, window.SNSS_LAST_OBS || null);
       }
-    };
-
-    const currentTheory = theories[expId] || theories['co2_prep'];
-    titleEl.textContent = currentTheory.title;
-    contentEl.innerHTML = currentTheory.html;
+    });
   }
 
   // ── 7. Initial Boot ───────────────────────────────────────────────────────
-  loadExperiment('co2_prep');
+  populateSelect('all');
+  loadExperiment('c10_co2');
 
 })();
