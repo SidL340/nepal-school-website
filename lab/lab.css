@@ -208,15 +208,15 @@ a { color: inherit; text-decoration: none; }
 
 /* Dr. Vigyan Assistant Card (Crisp white + signboard blue accent, zero blur) */
 .avatar-assistant-badge {
-  position: absolute; top: 10px; left: 10px; z-index: 20;
-  max-width: min(370px, calc(100% - 20px));
-  display: flex; align-items: flex-start; gap: 9px;
-  background: var(--white);
+  position: absolute; top: 8px; left: 8px; z-index: 20;
+  max-width: min(265px, calc(100% - 16px));
+  display: flex; align-items: flex-start; gap: 7px;
+  background: rgba(255, 255, 255, 0.95);
   border: 1.5px solid var(--blue);
   border-left: 4px solid var(--yellow);
   border-radius: var(--radius-sm);
-  padding: 7px 10px;
-  box-shadow: 0 4px 14px rgba(14, 40, 87, 0.14);
+  padding: 5px 8px;
+  box-shadow: 0 4px 12px rgba(14, 40, 87, 0.16);
 }
 .avatar-icon-ring {
   width: 34px; height: 34px; border-radius: 50%;
