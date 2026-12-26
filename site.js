@@ -31,6 +31,7 @@
     for (const [k, v] of Object.entries(props)) {
       if (k === 'className') n.className = v;
       else if (k === 'textContent') n.textContent = v;
+      else if (k === 'onClick') n.addEventListener('click', v);
       else if (k.startsWith('data-') || k.startsWith('aria-')) n.setAttribute(k, v);
       else if (k in n) n[k] = v;
       else n.setAttribute(k, v);
@@ -413,6 +414,12 @@
     }));
   }
 
+  // Hero slideshow state (hoisted above renderSettings to avoid TDZ)
+  let heroIdx = 0;
+  let heroPaused = false;
+  let heroTimer = null;
+  let heroTouchX = null;
+
   // ── Settings (school & principal) ─────────────────────────────────────────
   function renderSettings() {
     const s = state.school || {};
@@ -423,13 +430,28 @@
     }
 
     const bg = safeUrl(s.bgUrl);
-    if (bg) {
-      const heroImg = $('#hero-photo');
-      if (heroImg) heroImg.src = optimizeImg(bg);
+    const customSlides = Array.isArray(s.heroSlides)
+      ? s.heroSlides.filter(x => x && safeUrl(x.url))
+      : [];
+    if (customSlides.length) {
+      rebuildHeroSlides(customSlides.map(x => ({
+        url: optimizeImg(x.url),
+        capNe: x.caption || t('श्री नेपाल माध्यमिक विद्यालय परिसर', 'Shree Nepal Secondary School campus'),
+        capEn: x.caption || 'Shree Nepal Secondary School campus'
+      })));
+    } else if (bg) {
+      if (bg.includes('ia6cf6o9gm4kfjwduzsy')) {
+        const bSlide = $('#hero-track .hero-slide:nth-child(2) img');
+        if (bSlide && bSlide.src !== optimizeImg(bg)) bSlide.src = optimizeImg(bg);
+      } else {
+        const heroImg = $('#hero-photo');
+        if (heroImg && heroImg.src !== optimizeImg(bg)) heroImg.src = optimizeImg(bg);
+      }
     }
+    syncHeroCaption();
 
     const logo = safeUrl(s.logoUrl);
-    if (logo) {
+    if (logo && !logo.includes('t4mht2as9wkxo5gswpzo')) {
       $$('img[data-brand-logo]').forEach(img => { img.src = optimizeImg(logo); });
     }
 
@@ -459,14 +481,37 @@
       $('#about-text').textContent = s.about;
     }
 
-    // Optional calm static announcement bar (never scrolling marquee)
+    // Seamless scrolling marquee displaying BOTH ticker & ticker2 from Firestore
     const bar = $('#announce-bar');
-    const barText = $('#announce-text');
+    const track = $('#announce-track');
     let dismissed = false;
     try { dismissed = sessionStorage.getItem('announceDismissed') === 'true'; } catch (e) {}
-    if (bar && barText && s.ticker && !dismissed) {
-      barText.textContent = s.ticker;
+    const lines = [s.ticker, s.ticker2].map(v => String(v || '').trim()).filter(Boolean);
+    const uniqueLines = lines.length === 2 && lines[0] === lines[1] ? [lines[0]] : lines;
+    if (bar && track && uniqueLines.length && !dismissed) {
+      // Repeat items inside each half so even short messages fill wide screens seamlessly
+      const halfItems = [];
+      let totalLen = 0;
+      while (totalLen < 140 || halfItems.length < uniqueLines.length) {
+        for (const txt of uniqueLines) {
+          halfItems.push(txt);
+          totalLen += txt.length + 6;
+        }
+        if (halfItems.length >= 12) break;
+      }
+      const buildGroup = hiddenCopy => el('div', {
+        className: 'announce-group',
+        ...(hiddenCopy ? { 'aria-hidden': 'true' } : {})
+      }, halfItems.map(txt => el('span', { className: 'announce-item' }, [
+        el('span', { className: 'announce-dot', 'aria-hidden': 'true' }),
+        el('span', { textContent: txt })
+      ])));
+      const speedSec = Math.max(22, Math.min(55, Math.round(totalLen * 0.24)));
+      track.style.animationDuration = speedSec + 's';
+      track.replaceChildren(buildGroup(false), buildGroup(true));
       bar.hidden = false;
+    } else if (bar) {
+      bar.hidden = true;
     }
 
     // Optional verified student count from admin panel (swap 4th slot to stay a balanced 4-col row; NEVER render statPassRate!)
@@ -614,7 +659,122 @@
     ]);
   });
 
-  // Optional click-to-load Google Maps embed fallback (kept for any button using data-load-map)
+  // ── Hero Slideshow Carousel ───────────────────────────────────────────────
+  const carousel = $('#hero-carousel');
+
+  function getHeroSlides() {
+    return $$('#hero-track .hero-slide');
+  }
+
+  function syncHeroCaption() {
+    const slides = getHeroSlides();
+    const cap = $('#hero-caption');
+    if (!slides.length || !cap) return;
+    const active = slides[heroIdx % slides.length];
+    cap.textContent = lang === 'en'
+      ? (active.dataset.captionEn || active.dataset.captionNe || '')
+      : (active.dataset.captionNe || active.dataset.captionEn || '');
+  }
+
+  function renderHeroDots() {
+    const dotsBox = $('#hero-dots');
+    const slides = getHeroSlides();
+    if (!dotsBox) return;
+    dotsBox.replaceChildren(...slides.map((_, i) => el('button', {
+      type: 'button',
+      className: 'hero-dot' + (i === heroIdx ? ' is-active' : ''),
+      role: 'tab',
+      'aria-selected': i === heroIdx ? 'true' : 'false',
+      'aria-label': t(`तस्बिर ${i + 1}`, `Slide ${i + 1}`),
+      onClick: () => goHeroSlide(i)
+    })));
+  }
+
+  function goHeroSlide(next) {
+    const slides = getHeroSlides();
+    if (!slides.length) return;
+    heroIdx = ((next % slides.length) + slides.length) % slides.length;
+    slides.forEach((sl, i) => {
+      sl.classList.toggle('is-active', i === heroIdx);
+      if (i === heroIdx) {
+        const img = sl.querySelector('img');
+        if (img && img.loading === 'lazy') img.loading = 'eager';
+      }
+    });
+    // Preload next slide quietly right after showing current
+    const upcoming = slides[(heroIdx + 1) % slides.length];
+    if (upcoming) {
+      const nextImg = upcoming.querySelector('img');
+      if (nextImg && nextImg.loading === 'lazy') nextImg.loading = 'eager';
+    }
+    syncHeroCaption();
+    renderHeroDots();
+  }
+
+  function rebuildHeroSlides(list) {
+    const track = $('#hero-track');
+    if (!track || !list.length) return;
+    track.replaceChildren(...list.map((item, i) => el('div', {
+      className: 'hero-slide' + (i === 0 ? ' is-active' : ''),
+      'data-caption-ne': item.capNe || '',
+      'data-caption-en': item.capEn || ''
+    }, [
+      el('img', {
+        src: item.url,
+        alt: item.capEn || item.capNe || 'Shree Nepal Secondary School',
+        loading: i === 0 ? 'eager' : 'lazy',
+        decoding: 'async'
+      })
+    ])));
+    heroIdx = 0;
+    renderHeroDots();
+    syncHeroCaption();
+  }
+
+  function startHeroAuto() {
+    clearInterval(heroTimer);
+    if (heroPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (getHeroSlides().length < 2) return;
+    heroTimer = setInterval(() => goHeroSlide(heroIdx + 1), 5000);
+  }
+
+  if (carousel) {
+    renderHeroDots();
+    syncHeroCaption();
+    startHeroAuto();
+
+    const prevBtn = $('#hero-prev');
+    const nextBtn = $('#hero-next');
+    const pauseBtn = $('#hero-pause');
+    if (prevBtn) prevBtn.addEventListener('click', () => { goHeroSlide(heroIdx - 1); startHeroAuto(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { goHeroSlide(heroIdx + 1); startHeroAuto(); });
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => {
+        heroPaused = !heroPaused;
+        pauseBtn.textContent = heroPaused ? '▶' : '❚❚';
+        pauseBtn.setAttribute('aria-pressed', String(heroPaused));
+        pauseBtn.setAttribute('aria-label', heroPaused ? t('स्लाइडशो चलाउनुहोस्', 'Play slideshow') : t('स्लाइडशो रोक्नुहोस्', 'Pause slideshow'));
+        if (heroPaused) clearInterval(heroTimer);
+        else startHeroAuto();
+      });
+    }
+    carousel.addEventListener('mouseenter', () => clearInterval(heroTimer));
+    carousel.addEventListener('mouseleave', () => startHeroAuto());
+    carousel.addEventListener('focusin', () => clearInterval(heroTimer));
+    carousel.addEventListener('focusout', () => startHeroAuto());
+    carousel.addEventListener('touchstart', e => { heroTouchX = e.changedTouches[0].clientX; }, { passive: true });
+    carousel.addEventListener('touchend', e => {
+      if (heroTouchX === null) return;
+      const dx = e.changedTouches[0].clientX - heroTouchX;
+      heroTouchX = null;
+      if (Math.abs(dx) > 45) {
+        goHeroSlide(dx < 0 ? heroIdx + 1 : heroIdx - 1);
+        startHeroAuto();
+      }
+    }, { passive: true });
+  }
+
+  // Click-to-load Google Maps embed fallback (kept for any button using data-load-map)
   $$('[data-load-map]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = document.getElementById(btn.dataset.loadMap);

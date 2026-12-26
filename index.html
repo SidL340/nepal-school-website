@@ -6,11 +6,12 @@
   <title>गृहपृष्ठ | श्री नेपाल माध्यमिक विद्यालय</title>
   <meta name="description" content="श्री नेपाल माध्यमिक विद्यालय, विश्रामपुर, वृन्दावन-२, रौतहट। स्थापना २००७ वि.सं.। बाल विकास (ECD) देखि कक्षा १२ (+२) सम्म NEB संलग्न सामुदायिक विद्यालय।">
   <meta name="theme-color" content="#143a7a">
-  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=2">
+  <link rel="stylesheet" href="site.css?v=3">
 </head>
 <body data-title-ne="गृहपृष्ठ | श्री नेपाल माध्यमिक विद्यालय" data-title-en="Home | Shree Nepal Secondary School">
   <a class="skip-link" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
@@ -28,7 +29,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="/">
-        <img src="images/logo.svg" width="42" height="42" alt="" data-brand-logo>
+        <img src="images/logo.png" width="42" height="42" alt="" data-brand-logo>
         <span class="brand-text">
           <span class="brand-name dyn-school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span>
           <span class="brand-loc" data-en="Brindaban-2, Rautahat">वृन्दावन-२, रौतहट</span>
@@ -60,23 +61,64 @@
     </div>
   </header>
 
-  <div class="announce-bar" id="announce-bar" role="status" hidden>
+  <div class="announce-bar" id="announce-bar" role="region" aria-label="ताजा सूचनाहरू" data-en-label="Announcements" hidden>
     <div class="announce-inner">
-      <div class="announce-text">
+      <span class="announce-badge" data-en="Notice">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
-        <span id="announce-text"></span>
+        <span data-en="Notice">सूचना</span>
+      </span>
+      <div class="announce-viewport">
+        <div class="announce-track" id="announce-track"></div>
       </div>
       <button type="button" id="announce-close" class="announce-close" aria-label="बन्द गर्नुहोस्" data-en-label="Dismiss announcement">&times;</button>
     </div>
   </div>
 
   <main id="main">
-    <!-- Hero Photo (Morning Assembly) + Live Blue-and-Yellow Signboard Band -->
-    <div class="hero-media">
-      <img id="hero-photo" src="images/web/assembly.jpg" width="1600" height="720" fetchpriority="high" decoding="async"
-           alt="पहेँलो विद्यालय भवनअगाडि गुलाबी पोसाकमा बिहानी प्रार्थना सभामा सहभागी विद्यार्थीहरू"
-           data-en-alt="Students in pink uniforms at morning assembly in front of the yellow school buildings">
-      <p class="hero-caption" data-en="Morning assembly · Block-A and Block-B campus, Bishrampur">बिहानी प्रार्थना सभा · ब्लक-ए र ब्लक-बी परिसर, विश्रामपुर</p>
+    <!-- Hero Photo Slideshow + Live Blue-and-Yellow Signboard Band -->
+    <div class="hero-media" id="hero-carousel" role="region" aria-roledescription="carousel" aria-label="विद्यालय परिसरका तस्बिरहरू" data-en-label="School campus slideshow">
+      <div class="hero-track" id="hero-track">
+        <div class="hero-slide is-active" data-caption-ne="बिहानी प्रार्थना सभा · ब्लक-ए र ब्लक-बी परिसर, विश्रामपुर" data-caption-en="Morning assembly · Block-A and Block-B campus, Bishrampur">
+          <img id="hero-photo" src="images/web/assembly.jpg" width="1600" height="720" fetchpriority="high" decoding="async"
+               alt="पहेँलो विद्यालय भवनअगाडि गुलाबी पोसाकमा बिहानी प्रार्थना सभामा सहभागी विद्यार्थीहरू"
+               data-en-alt="Students in pink uniforms at morning assembly in front of the yellow school buildings">
+        </div>
+        <div class="hero-slide" data-caption-ne="विद्यालय भवन परिसर · ब्लक-ए र ब्लक-बी" data-caption-en="School campus buildings · Block-A and Block-B">
+          <img src="images/web/building.jpg" width="1217" height="403" loading="lazy" decoding="async"
+               alt="श्री नेपाल माध्यमिक विद्यालयको पहेँलो भवन र नीलो नामपाटी"
+               data-en-alt="Yellow school buildings with the blue signboard of Shree Nepal Secondary School">
+        </div>
+        <div class="hero-slide" data-caption-ne="कम्प्युटर प्रयोगशाला · व्यवहारिक प्रविधि सिकाइ" data-caption-en="Computer lab · Hands-on digital learning">
+          <img src="images/web/lab.jpg" width="1280" height="960" loading="lazy" decoding="async"
+               alt="विद्यालयको कम्प्युटर ल्याबमा अध्ययनरत विद्यार्थीहरू"
+               data-en-alt="Students working inside the school computer lab">
+        </div>
+        <div class="hero-slide" data-caption-ne="स्मार्ट कक्षाकोठा · प्रोजेक्टरबाट शिक्षण" data-caption-en="Smart classroom · Projector-assisted teaching">
+          <img src="images/web/classroom.jpg" width="1280" height="960" loading="lazy" decoding="async"
+               alt="प्रोजेक्टर र स्मार्ट सामग्रीसहितको कक्षाकोठा"
+               data-en-alt="Classroom with projector and teaching display">
+        </div>
+        <div class="hero-slide" data-caption-ne="हाम्रा विद्यार्थीहरू · सामुदायिक शिक्षाको शक्ति" data-caption-en="Our students · Learning together in Bishrampur">
+          <img src="images/web/students.jpg" width="1280" height="960" loading="lazy" decoding="async"
+               alt="विद्यालय परिसरमा गुलाबी पोसाकमा रहेका विद्यार्थीहरू"
+               data-en-alt="Students in pink uniform shirts at Shree Nepal Secondary School">
+        </div>
+      </div>
+
+      <button type="button" class="hero-arrow hero-prev" id="hero-prev" aria-label="अघिल्लो तस्बिर" data-en-label="Previous photo">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="hero-arrow hero-next" id="hero-next" aria-label="अर्को तस्बिर" data-en-label="Next photo">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <div class="hero-footer-bar">
+        <p class="hero-caption" id="hero-caption" data-en="Morning assembly · Block-A and Block-B campus, Bishrampur">बिहानी प्रार्थना सभा · ब्लक-ए र ब्लक-बी परिसर, विश्रामपुर</p>
+        <div class="hero-dots-wrap">
+          <div class="hero-dots" id="hero-dots" role="tablist" aria-label="स्लाइड छान्नुहोस्"></div>
+          <button type="button" class="hero-pause" id="hero-pause" aria-label="स्लाइडशो रोक्नुहोस्" data-en-label="Pause slideshow" aria-pressed="false">❚❚</button>
+        </div>
+      </div>
     </div>
 
     <section class="signboard" aria-label="विद्यालय परिचय">
@@ -363,7 +405,7 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand">
-          <img src="images/logo.svg" width="42" height="42" alt="" data-brand-logo>
+          <img src="images/logo.png" width="42" height="42" alt="" data-brand-logo>
           <h3 class="dyn-school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3>
         </div>
         <p class="small" style="color:#dce5f5;" data-en="Bishrampur, Brindaban Municipality-2, Rautahat, Madhesh Province, Nepal">विश्रामपुर, वृन्दावन नगरपालिका-२, रौतहट, मधेश प्रदेश, नेपाल</p>
@@ -420,6 +462,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script src="site.js?v=2"></script>
+  <script src="site.js?v=3"></script>
 </body>
 </html>

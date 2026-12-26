@@ -315,7 +315,9 @@ h3 { font-size: clamp(19px, 2vw, 23px); font-family: var(--font-body); font-weig
 .brand img {
   width: 42px;
   height: 42px;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #fff;
   flex-shrink: 0;
 }
 .brand-text {
@@ -422,26 +424,82 @@ h3 { font-size: clamp(19px, 2vw, 23px); font-family: var(--font-body); font-weig
   background: var(--white);
 }
 
-/* Calm static announcement strip (populated only from Firestore settings/school.ticker) */
+/* Smooth scrolling ticker (supports both ticker & ticker2 from Firestore settings/school) */
 .announce-bar {
   background: var(--rose);
   color: var(--white);
-  padding: 9px var(--pad-x);
+  padding: 0 var(--pad-x);
   font-size: 14px;
   font-weight: 600;
+  overflow: hidden;
 }
 .announce-inner {
   max-width: var(--max-w);
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  min-height: 40px;
 }
-.announce-text {
+.announce-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(14, 40, 87, 0.35);
+  color: var(--yellow);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.announce-badge .icon { width: 15px; height: 15px; }
+.announce-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+.announce-track {
   display: flex;
   align-items: center;
-  gap: 8px;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: snss-ticker 28s linear infinite;
+}
+.announce-bar:hover .announce-track,
+.announce-bar:focus-within .announce-track {
+  animation-play-state: paused;
+}
+.announce-group {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 48px;
+}
+.announce-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 36px;
+}
+.announce-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--yellow);
+  display: inline-block;
+  flex-shrink: 0;
+}
+@keyframes snss-ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .announce-track { animation: none; white-space: normal; width: auto; flex-wrap: wrap; padding: 6px 0; }
+  .announce-group[aria-hidden="true"] { display: none; }
 }
 .announce-close {
   color: var(--white);
@@ -449,32 +507,132 @@ h3 { font-size: clamp(19px, 2vw, 23px); font-family: var(--font-body); font-weig
   line-height: 1;
   padding: 2px 6px;
   flex-shrink: 0;
+  background: transparent;
 }
+.announce-close:hover { color: var(--yellow); }
 
-/* ── Hero Photo + Live Signboard Identity Band (Distinctive Idea) ────────── */
+/* ── Hero Photo Slideshow + Live Signboard Identity Band ─────────────────── */
 .hero-media {
   position: relative;
   width: 100%;
   background: var(--blue-deep);
   overflow: hidden;
 }
-.hero-media img {
+.hero-track {
+  position: relative;
   width: 100%;
-  height: clamp(230px, 38vw, 490px);
+  height: clamp(235px, 39vw, 500px);
+}
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  pointer-events: none;
+}
+.hero-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+.hero-slide img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center 42%;
+  display: block;
+}
+.hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 40, 87, 0.72);
+  color: var(--white);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.hero-arrow:hover {
+  background: var(--blue);
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+.hero-prev { left: max(12px, var(--pad-x)); }
+.hero-next { right: max(12px, var(--pad-x)); }
+.hero-footer-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 20px var(--pad-x) 12px;
+  background: linear-gradient(to top, rgba(14, 24, 42, 0.86) 0%, rgba(14, 24, 42, 0.45) 60%, transparent 100%);
 }
 .hero-caption {
-  position: absolute;
-  left: var(--pad-x);
-  bottom: 14px;
-  max-width: calc(100% - var(--pad-x) * 2);
-  background: rgba(19, 28, 46, 0.88);
+  position: static;
+  max-width: min(680px, 100%);
+  background: transparent;
   color: var(--white);
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
+  padding: 0;
+  font-size: 13.5px;
   font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.hero-dots-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.hero-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(14, 40, 87, 0.45);
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.2s, background 0.2s;
+}
+.hero-dot.is-active {
+  width: 24px;
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+.hero-pause {
+  width: 26px;
+  height: 22px;
+  border-radius: 4px;
+  background: rgba(14, 40, 87, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: var(--white);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-pause:hover { border-color: var(--yellow); color: var(--yellow); }
+@media (max-width: 768px) {
+  .hero-arrow { width: 34px; height: 34px; }
+  .hero-footer-bar { position: static; background: var(--blue-deep); padding: 9px var(--pad-x); }
 }
 
 .signboard {
@@ -1175,7 +1333,7 @@ h3 { font-size: clamp(19px, 2vw, 23px); font-family: var(--font-body); font-weig
   gap: 12px;
   margin-bottom: 10px;
 }
-.footer-brand img { width: 42px; height: 42px; }
+.footer-brand img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; background: #fff; }
 .footer-brand h3 {
   font-family: var(--font-display);
   font-size: 22px;
