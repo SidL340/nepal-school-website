@@ -532,6 +532,11 @@
       node.setAttribute('aria-label', t(node.dataset.neLabel, node.dataset.enLabel));
     });
 
+    $$('[data-en-title]').forEach(node => {
+      if (node.dataset.neTitle === undefined) node.dataset.neTitle = node.getAttribute('title') || '';
+      node.setAttribute('title', t(node.dataset.neTitle, node.dataset.enTitle));
+    });
+
     const langBtn = $('#lang-toggle');
     if (langBtn) {
       const lbl = langBtn.querySelector('.lang-label');
@@ -609,16 +614,17 @@
     ]);
   });
 
-  // Click-to-load OpenStreetMap embed (saves data on slow mobile connections)
+  // Optional click-to-load Google Maps embed fallback (kept for any button using data-load-map)
   $$('[data-load-map]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = document.getElementById(btn.dataset.loadMap);
       if (!target) return;
       const iframe = el('iframe', {
         className: 'map-frame',
-        title: t('विद्यालयको स्थान नक्सा', 'School location map'),
+        title: t('श्री नेपाल माध्यमिक विद्यालयको स्थान नक्सा', 'Shree Nepal Secondary School location map'),
         loading: 'lazy',
-        src: 'https://www.openstreetmap.org/export/embed.html?bbox=85.29%2C26.98%2C85.36%2C27.08&layer=mapnik&marker=27.0392%2C85.3265'
+        referrerPolicy: 'strict-origin-when-cross-origin',
+        src: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3554.26646428415!2d85.36949740000001!3d27.021744699999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39ec9d8377c90265%3A0x7fce6aa93880e6ff!2z4KS24KWN4KSw4KWAIOCkqOClh-CkquCkvuCksiDgpK7gpL7gpKfgpY3gpK_gpK7gpL_gpJUg4KS14KS_4KSm4KWN4KSv4KS-4KSy4KSvIOCkteCkv-CktuCljeCksOCkvuCkruCkquClgeCksCwg4KSw4KWM4KSk4KS54KSf!5e0!3m2!1sne!2snp!4v1798256283665!5m2!1sne!2snp'
       });
       target.replaceChildren(iframe);
     });
