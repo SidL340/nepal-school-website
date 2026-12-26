@@ -1,99 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ne">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Photo Gallery — Shree Nepal Secondary School</title>
-  <meta name="description" content="Photo gallery of school events, sports, computer lab, smart classroom and campus life at Shree Nepal Secondary School." />
-  <meta name="theme-color" content="#060d19" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>तस्बिर संग्रह | श्री नेपाल माध्यमिक विद्यालय</title>
+  <meta name="description" content="श्री नेपाल माध्यमिक विद्यालयको बिहानी सभा, कम्प्युटर ल्याब, स्मार्ट कक्षा र विद्यालय भवनका तस्बिरहरू।">
+  <meta name="theme-color" content="#143a7a">
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=2">
+</head>
+<body data-title-ne="तस्बिर संग्रह | श्री नेपाल माध्यमिक विद्यालय" data-title-en="Gallery | Shree Nepal Secondary School">
+  <a class="skip-link" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+  <div class="utility-bar"><div class="utility-inner"><span data-en="Bishrampur, Brindaban Municipality-2, Rautahat · Estd. 2007 B.S. · Community School">विश्रामपुर, वृन्दावन नगरपालिका-२, रौतहट · स्थापना २००७ वि.सं. · सामुदायिक विद्यालय</span><div class="utility-meta"><a class="dyn-email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a><a class="dyn-phone" href="#" hidden><span class="phone-text"></span></a></div></div></div>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="/"><img src="images/logo.svg" width="42" height="42" alt="" data-brand-logo><span class="brand-text"><span class="brand-name dyn-school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span><span class="brand-loc" data-en="Brindaban-2, Rautahat">वृन्दावन-२, रौतहट</span></span></a>
+    <nav class="site-nav" id="site-nav" aria-label="मुख्य नेभिगेसन" data-en-label="Primary navigation">
+      <a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" aria-current="page" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a>
+      <a href="/sciencelab" class="nav-lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span data-en="3D Lab">३D ल्याब</span></a>
+    </nav>
+    <div class="header-tools">
+      <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language to English"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="lang-label">English</span></button>
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="मेनु खोल्नुहोस्" data-en-label="Open menu" aria-expanded="false" aria-controls="site-nav"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div></header>
+
+  <main id="main">
+    <section class="page-head"><div class="wrap">
+      <p class="eyebrow eyebrow-light" data-en="Campus life">परिसर जीवन</p>
+      <h1 data-en="Photo gallery">तस्बिर संग्रह</h1>
+      <p data-en="Morning assembly, computer lab, projector classrooms, building and school celebrations.">बिहानी सभा, कम्प्युटर ल्याब, स्मार्ट कक्षा, भवन र उत्सवका वास्तविक तस्बिरहरू।</p>
+    </div></section>
+
+    <section class="band band-white"><div class="wrap">
+      <div class="filters" id="photo-filters" role="group" aria-label="तस्बिर श्रेणी छान्नुहोस्" data-en-label="Filter photos by category"></div>
+      <div class="gallery-grid" id="gallery-grid">
+        <button type="button" class="gallery-btn" data-lightbox-img data-caption-ne="बिहानी प्रार्थना सभा · ब्लक-ए र ब्लक-बी परिसर" data-caption-en="Morning assembly at Block-A and Block-B"><figure><img src="images/web/assembly.jpg" width="1600" height="720" loading="lazy" decoding="async" alt="बिहानी प्रार्थना सभा" data-en-alt="Morning assembly"><figcaption data-en="Morning assembly">बिहानी प्रार्थना सभा</figcaption></figure></button>
+        <button type="button" class="gallery-btn" data-lightbox-img data-caption-ne="मुख्य विद्यालय भवन (ब्लक-बी र ब्लक-ए) र निलो नामपट्टिका" data-caption-en="Block-B and Block-A buildings with the blue signboard"><figure><img src="images/web/building.jpg" width="1217" height="403" loading="lazy" decoding="async" alt="विद्यालय भवन" data-en-alt="School buildings"><figcaption data-en="School buildings">विद्यालय भवन</figcaption></figure></button>
+        <button type="button" class="gallery-btn" data-lightbox-img data-caption-ne="कम्प्युटर ल्याबमा अभ्यास गर्दै विद्यार्थीहरू" data-caption-en="Students working in the computer lab"><figure><img src="images/web/lab.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="कम्प्युटर ल्याब" data-en-alt="Computer lab"><figcaption data-en="Computer lab">कम्प्युटर ल्याब</figcaption></figure></button>
+        <button type="button" class="gallery-btn" data-lightbox-img data-caption-ne="कम्प्युटर ल्याब — अर्को कोण" data-caption-en="Computer lab practical session"><figure><img src="images/web/lab2.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="कम्प्युटर ल्याब अभ्यास" data-en-alt="Lab work"><figcaption data-en="Lab work">ल्याब अभ्यास</figcaption></figure></button>
+        <button type="button" class="gallery-btn" data-lightbox-img data-caption-ne="स्मार्ट कक्षाकोठामा प्रस्तुति दिँदै विद्यार्थी" data-caption-en="Projector classroom presentation"><figure><img src="images/web/classroom.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="स्मार्ट कक्षाकोठा" data-en-alt="Classroom"><figcaption data-en="Smart classroom">स्मार्ट कक्षाकोठा</figcaption></figure></button>
+        <button type="button" class="gallery-btn" data-lightbox-img data-caption-ne="नेपाली भाषामा ‘पाचन नलीका अङ्गहरू’ पाठ" data-caption-en="Digestive system lesson in Nepali on the projector board"><figure><img src="images/web/classroom2.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="प्रोजेक्टर कक्षा" data-en-alt="Projector lesson"><figcaption data-en="Biology lesson">विषयगत पाठ</figcaption></figure></button>
+        <button type="button" class="gallery-btn" data-lightbox-img data-caption-ne="होली मिलन — ब्लक-ए अगाडि विद्यार्थी र शिक्षकहरू" data-caption-en="Holi celebration with students and teachers at Block-A"><figure><img src="images/web/students.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="होली मिलन" data-en-alt="Holi celebration"><figcaption data-en="Holi celebration">होली मिलन</figcaption></figure></button>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-grid">
+    <div><div class="footer-brand"><img src="images/logo.svg" width="42" height="42" alt="" data-brand-logo><h3 class="dyn-school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3></div><p class="small" style="color:#dce5f5;" data-en="Bishrampur, Brindaban Municipality-2, Rautahat, Madhesh Province, Nepal">विश्रामपुर, वृन्दावन नगरपालिका-२, रौतहट, मधेश प्रदेश, नेपाल</p><p class="small" style="margin-top:8px;"><a class="dyn-email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p class="small" style="margin-top:4px;"><a class="dyn-phone" href="#" hidden><span data-en="Call:">फोन:</span> <span class="phone-text"></span></a></p></div>
+    <div><h4 data-en="Pages">पृष्ठहरू</h4><ul class="footer-list"><li><a href="/about" data-en="About">हाम्रो बारेमा</a></li><li><a href="/academics" data-en="Academics">पढाइ</a></li><li><a href="/notices" data-en="Notices">सूचना पाटी</a></li><li><a href="/faculty" data-en="Staff">शिक्षक तथा कर्मचारी</a></li><li><a href="/committee" data-en="Committee">व्यवस्थापन समिति</a></li><li><a href="/gallery" data-en="Gallery">तस्बिर संग्रह</a></li></ul></div>
+    <div><h4 data-en="Learning & portals">सिकाइ र पोर्टल</h4><ul class="footer-list"><li><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान प्रयोगशाला</a></li><li><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></li><li><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></li><li><a href="/contact" data-en="Contact & directions">सम्पर्क र नक्सा</a></li></ul></div>
+  </div><div class="footer-bottom"><span data-en="© Shree Nepal Secondary School · nepalssb.edu.np">© श्री नेपाल माध्यमिक विद्यालय · nepalssb.edu.np</span><span data-en="Estd. 2007 B.S. · NEB Affiliated">स्था. २००७ वि.सं. · NEB संलग्न</span></div></footer>
+
+  <nav class="mobile-dock" aria-label="मोबाइल छिटो मेनु" data-en-label="Mobile quick actions">
+    <a href="/notices"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg><span data-en="Notices">सूचना</span></a>
+    <a href="/contact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg><span data-en="Admission">भर्ना</span></a>
+    <a href="/contact#map"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-en="Map">नक्सा</span></a>
+    <a href="/sciencelab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span data-en="3D Lab">३D ल्याब</span></a>
+  </nav>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
   <script src="firebase-config.js"></script>
-</head>
-<body>
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="/" class="nav-brand">
-      <img src="images/logo.png" alt="School Logo" onerror="this.style.display='none'">
-      <div class="nav-brand-text">
-        <span class="school-name"><span class="dyn-school-name">Shree Nepal Secondary School</span></span>
-        <span class="school-sub">Brindaban-02, Rautahat, Nepal</span>
-      </div>
-    </a>
-        <ul class="nav-links" id="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/academics">Academics</a></li>
-      <li><a href="/notices">Notices</a></li>
-      <li><a href="/sciencelab" class="nav-sciencelab">🔬 3D Science Lab</a></li>
-      <li><a href="/epustakalaya" class="nav-epustakalaya">📚 E-Library</a></li>
-      <li><a href="/faculty">Staff</a></li>
-      <li><a href="/committee">Committee</a></li>
-      <li><a href="/gallery" class="active">Gallery</a></li>
-      <li><a href="/links">Edu Links</a></li>
-      <li><a href="/contact">Contact</a></li>
-    </ul>
-    <div class="nav-right-actions">
-      <a href="/sciencelab" class="nav-quick-lab-btn" title="3D Science Lab">🔬 Lab</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<div class="page-hero">
-  <div class="container">
-    <div class="tag">🖼️ Campus Memories</div>
-    <h1>Photo Gallery</h1>
-    <p>Explore moments, events, sports, and campus highlights</p>
-  </div>
-</div>
-
-<section class="section">
-  <div class="container">
-
-    <div class="gallery-filter" style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;margin-bottom:2.5rem;">
-      <button class="gfilter-btn active" data-category="All">All Photos</button>
-      <button class="gfilter-btn" data-category="Events">Events</button>
-      <button class="gfilter-btn" data-category="Sports">Sports</button>
-      <button class="gfilter-btn" data-category="Classroom">Classroom</button>
-      <button class="gfilter-btn" data-category="Lab">Lab & Tech</button>
-    </div>
-
-    <div id="gallery-grid" class="gallery-grid">
-      <div class="gallery-item reveal visible">
-        <img src="images/assembly.jpg" alt="School Assembly" loading="lazy">
-        <div class="gallery-overlay">🔍 View Photo</div>
-      </div>
-      <div class="gallery-item reveal visible">
-        <img src="images/students.jpg" alt="Students" loading="lazy">
-        <div class="gallery-overlay">🔍 View Photo</div>
-      </div>
-      <div class="gallery-item reveal visible">
-        <img src="images/staff-room.jpg" alt="Staff Room" loading="lazy">
-        <div class="gallery-overlay">🔍 View Photo</div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<div id="lightbox-overlay" role="dialog">
-  <button id="lightbox-close" style="position:absolute;top:14px;right:18px;color:white;font-size:2rem;background:none;border:none;cursor:pointer;z-index:2;">&times;</button>
-  <img id="lightbox-img" src="" alt="Enlarged view">
-</div>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer-bottom">
-      <p>© 2026–2027 <span class="dyn-school-name">Shree Nepal Secondary School</span> — All Rights Reserved</p>
-    </div>
-  </div>
-</footer>
-
-<script src="script.js?v=20"></script>
-<script src="dynamic.js?v=20"></script>
-</body></html>
+  <script src="site.js?v=2"></script>
+</body>
+</html>

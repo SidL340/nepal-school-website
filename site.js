@@ -1,0 +1,695 @@
+/* ============================================================================
+   Shree Nepal Secondary School — Safe Client & Real-Time Firestore Loader
+   - Nepali first (default), instant English switch persisted in localStorage
+   - ZERO unescaped innerHTML (DOM APIs + textContent + strict URL checks)
+   - Preserves Firestore collections: settings/school, settings/principal,
+     notices, staff, committee, gallery
+   - Never displays pass rate or unconfirmed placeholder phone (9845000000)
+   ============================================================================ */
+(() => {
+  'use strict';
+
+  if (location.hostname.toLowerCase() === 'admin.nepalssb.edu.np') {
+    location.replace('/manage.html');
+    return;
+  }
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  let lang = 'ne';
+  try {
+    if (localStorage.getItem('lang') === 'en') lang = 'en';
+  } catch (e) {}
+
+  const t = (ne, en) => (lang === 'ne' ? ne : en);
+  const toNeDigits = v => String(v).replace(/\d/g, d => '०१२३४५६७८९'[d]);
+  const num = v => (lang === 'ne' ? toNeDigits(v) : String(v));
+
+  const el = (tag, props = {}, kids = []) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'className') n.className = v;
+      else if (k === 'textContent') n.textContent = v;
+      else if (k.startsWith('data-') || k.startsWith('aria-')) n.setAttribute(k, v);
+      else if (k in n) n[k] = v;
+      else n.setAttribute(k, v);
+    }
+    if (kids.length) n.append(...kids);
+    return n;
+  };
+
+  // Allow only http(s) or local /images/ & /notices/ paths (blocks javascript:, data:, etc.)
+  function safeUrl(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const u = raw.trim();
+    if (/^(https?:\/\/)/i.test(u)) return u;
+    if (/^\/?(images|notices)\/[a-zA-Z0-9._\-\/ %]+$/i.test(u) && !u.includes('..')) {
+      return u.startsWith('/') ? u : '/' + u;
+    }
+    return '';
+  }
+
+  function optimizeImg(raw) {
+    const u = safeUrl(raw);
+    if (!u) return '';
+    if (u.includes('/image/upload/') && !u.includes('c_limit') && !/\.pdf(\?|$)/i.test(u)) {
+      return u.replace('/image/upload/', '/image/upload/c_limit,w_1200,q_auto,f_auto/');
+    }
+    return u;
+  }
+
+  const isPlaceholderPhone = p => {
+    const digits = String(p || '').replace(/\D/g, '');
+    return !digits || digits.length < 7 || digits === '9845000000' || digits === '9779845000000';
+  };
+
+  const toMillis = d => (d && d.createdAt && typeof d.createdAt.toMillis === 'function' ? d.createdAt.toMillis() : 0);
+
+  const CAT_NE = {
+    All: 'सबै',
+    General: 'सामान्य',
+    Exam: 'परीक्षा',
+    Exams: 'परीक्षा',
+    Admissions: 'भर्ना',
+    Admission: 'भर्ना',
+    Result: 'नतिजा',
+    Holiday: 'बिदा',
+    Meeting: 'बैठक',
+    Urgent: 'अत्यन्त जरुरी',
+    Notice: 'सूचना',
+    Class: 'पठनपाठन',
+    Building: 'भवन',
+    Lab: 'कम्प्युटर ल्याब',
+    Classroom: 'कक्षाकोठा',
+    Events: 'कार्यक्रम',
+    Sports: 'खेलकुद',
+    Ground: 'खेल मैदान',
+    Other: 'अन्य'
+  };
+  const catLabel = c => (lang === 'ne' ? (CAT_NE[c] || c || 'सामान्य') : (c || 'General'));
+
+  // Only verified real notice from /notices/classstart.jpg as offline/initial fallback
+  const REAL_FALLBACK_NOTICES = [
+    {
+      title: 'कक्षा ११ र १२ को नियमित पठनपाठन सञ्चालन सम्बन्धमा।',
+      titleEn: 'Regarding regular classes for Grade 11 and 12.',
+      date: '2083/03/16',
+      category: 'Class',
+      description: 'यस विद्यालयमा अध्ययनरत कक्षा ११ र १२ का सम्पूर्ण विद्यार्थी तथा अभिभावकहरूलाई जानकारी गराइन्छ कि मिति २०८३-०३-१७ गते बिहान ६ बजेदेखि कक्षा ११ र १२ को नियमित पठनपाठन सञ्चालन हुने भएकाले सबै विद्यार्थीहरू विद्यालय पोसाकमा समयमै उपस्थित भई नियमित रूपमा कक्षामा सहभागी हुन अनुरोध गरिन्छ।\n\n— प्रेमलाल प्रसाद राउत, प्रधानाध्यापक',
+      descriptionEn: 'All Grade 11 and 12 students and parents are informed that regular classes run from 6:00 AM starting 2083-03-17 B.S. Students are requested to attend on time in school uniform.\n\n— Premlal Prasad Raut, Principal',
+      imageUrl: '/notices/classstart.jpg',
+      important: false,
+      isFallback: true
+    }
+  ];
+
+  const state = {
+    school: null,
+    principal: null,
+    notices: null,
+    staff: null,
+    committee: null,
+    gallery: null
+  };
+  let noticeCat = 'All';
+  let photoCat = 'All';
+
+  // ── Accessible Modal Dialog ───────────────────────────────────────────────
+  function openDialog(children, headTitle = '') {
+    let dlg = $('#snss-dialog');
+    if (!dlg) {
+      dlg = el('dialog', { id: 'snss-dialog', className: 'snss-dialog', 'aria-modal': 'true' });
+      dlg.addEventListener('click', e => {
+        if (e.target === dlg) dlg.close();
+      });
+      document.body.append(dlg);
+    }
+    const closeX = el('button', {
+      type: 'button',
+      className: 'dialog-x',
+      'aria-label': t('बन्द गर्नुहोस्', 'Close'),
+      textContent: '×'
+    });
+    closeX.addEventListener('click', () => dlg.close());
+
+    const head = el('div', { className: 'dialog-head' }, [
+      el('span', { className: 'dialog-head-title', textContent: headTitle || t('श्री नेपाल माध्यमिक विद्यालय', 'Shree Nepal Secondary School') }),
+      closeX
+    ]);
+    const body = el('div', { className: 'dialog-body' }, children);
+
+    const closeBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-outline-blue btn-sm',
+      textContent: t('बन्द गर्नुहोस्', 'Close')
+    });
+    closeBtn.addEventListener('click', () => dlg.close());
+
+    dlg.replaceChildren(head, body, el('div', { className: 'dialog-actions' }, [closeBtn]));
+    if (!dlg.open) dlg.showModal();
+    closeX.focus();
+  }
+
+  function cleanNoticeHeading(raw) {
+    return String(raw || '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function openNotice(n) {
+    const url = safeUrl(n.imageUrl);
+    const isPdf = /\.pdf(\?|$)/i.test(url);
+    const rawTitle = (lang === 'en' && n.titleEn) ? n.titleEn : (n.title || t('सूचना', 'Notice'));
+    const rawDesc = (lang === 'en' && n.descriptionEn) ? n.descriptionEn : (n.description || '');
+    const meta = [catLabel(n.category || 'General'), n.date ? num(n.date) : ''].filter(Boolean).join(' · ');
+
+    // Admins sometimes paste the entire notice body into the title field
+    const isLongTitle = rawTitle.length > 100;
+    const headingText = isLongTitle ? t('आधिकारिक सूचना', 'Official notice') : rawTitle;
+    const bodyText = isLongTitle ? (rawDesc ? rawTitle + '\n\n' + rawDesc : rawTitle) : rawDesc;
+
+    const nodes = [];
+    if (url && !isPdf) {
+      nodes.push(el('img', { src: optimizeImg(url), alt: headingText }));
+    }
+    nodes.push(el('h3', { textContent: headingText }));
+    if (meta) nodes.push(el('p', { className: 'muted small tabular', textContent: meta }));
+    if (bodyText) nodes.push(el('p', { textContent: bodyText }));
+    if (url) {
+      nodes.push(el('a', {
+        className: 'btn btn-blue btn-sm',
+        href: url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        textContent: isPdf ? t('PDF फाइल खोल्नुहोस्', 'Open PDF file') : t('मूल पत्र खोल्नुहोस्', 'Open original document')
+      }));
+    }
+    openDialog(nodes, meta || t('सूचना', 'Notice'));
+  }
+
+  function makeIcon(pathD) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', pathD);
+    svg.appendChild(p);
+    return svg;
+  }
+
+  function renderFilters(container, categories, active, onPick) {
+    if (!container) return;
+    const unique = ['All', ...new Set(categories.filter(Boolean))];
+    container.replaceChildren(...unique.map(c => {
+      const btn = el('button', { type: 'button', textContent: catLabel(c) });
+      btn.setAttribute('aria-pressed', String(c === active));
+      btn.addEventListener('click', () => onPick(c));
+      return btn;
+    }));
+  }
+
+  // ── Notices ───────────────────────────────────────────────────────────────
+  function renderNotices() {
+    const list = $('#notices-list');
+    if (!list) return;
+    const limit = parseInt(list.dataset.limit || '0', 10) || Infinity;
+    const source = (state.notices && state.notices.length) ? state.notices : REAL_FALLBACK_NOTICES;
+
+    const filterBox = $('#notice-filters');
+    if (filterBox) {
+      renderFilters(filterBox, source.map(n => n.category || 'General'), noticeCat, c => {
+        noticeCat = c;
+        renderNotices();
+      });
+    }
+
+    const filtered = source.filter(n => noticeCat === 'All' || (n.category || 'General') === noticeCat).slice(0, limit);
+    if (!filtered.length) {
+      list.replaceChildren(el('p', {
+        className: 'muted',
+        textContent: t('यस श्रेणीमा हाल कुनै सूचना छैन।', 'No notices in this category right now.')
+      }));
+      return;
+    }
+
+    const rows = filtered.map(n => {
+      const catKey = n.category || 'General';
+      const rawTitle = (lang === 'en' && n.titleEn) ? n.titleEn : (n.title || '');
+      const title = cleanNoticeHeading(rawTitle) || rawTitle;
+      const desc = cleanNoticeHeading((lang === 'en' && n.descriptionEn) ? n.descriptionEn : (n.description || ''));
+      const url = safeUrl(n.imageUrl);
+      const isPdf = /\.pdf(\?|$)/i.test(url);
+
+      const badge = el('span', {
+        className: 'tag-pill' + (n.important ? ' urgent' : ' cat-' + catKey.replace(/[^a-zA-Z]/g, '')),
+        textContent: n.important ? t('जरुरी सूचना', 'Urgent') : catLabel(catKey)
+      });
+      const metaCol = el('div', { className: 'notice-meta' }, [
+        badge,
+        n.date ? el('time', { className: 'notice-date', textContent: num(n.date) }) : document.createTextNode('')
+      ]);
+
+      const bodyCol = el('div', { className: 'notice-body' }, [
+        el('strong', { textContent: title }),
+        desc ? el('p', { textContent: desc.replace(/\n+/g, ' ') }) : document.createTextNode('')
+      ]);
+
+      const actKids = [];
+      if (url && !isPdf) {
+        actKids.push(el('img', {
+          className: 'notice-thumb',
+          src: optimizeImg(url),
+          alt: '',
+          loading: 'lazy',
+          decoding: 'async'
+        }));
+      }
+      actKids.push(el('span', { className: 'notice-open-lbl' }, [
+        makeIcon('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8'),
+        document.createTextNode(url ? t('पत्र हेर्नुहोस्', 'View letter') : t('विवरण', 'Details'))
+      ]));
+      const actCol = el('div', { className: 'notice-action' }, actKids);
+
+      const rowBtn = el('button', { type: 'button', className: 'notice-row' }, [metaCol, bodyCol, actCol]);
+      rowBtn.addEventListener('click', () => openNotice(n));
+      return rowBtn;
+    });
+
+    list.replaceChildren(...rows);
+
+    const statusNote = $('#notices-status');
+    if (statusNote) {
+      if (state.notices && state.notices.length) {
+        statusNote.hidden = true;
+      } else {
+        statusNote.hidden = false;
+        statusNote.textContent = t(
+          'थप सूचनाहरू विद्यालयको व्यवस्थापक प्यानलबाट प्रकाशित भएपछि यहाँ स्वतः देखिन्छन्।',
+          'Additional official notices appear here automatically once published from the school admin panel.'
+        );
+      }
+    }
+  }
+
+  // ── Staff & Committee ─────────────────────────────────────────────────────
+  function makeInitials(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return 'श';
+    const parts = clean.split(/\s+/).slice(0, 2);
+    return parts.map(p => p.charAt(0)).join('').toUpperCase();
+  }
+
+  function personCard(p, details, isChair = false) {
+    const url = safeUrl(p.photoUrl);
+    const avatar = url
+      ? el('img', {
+          className: 'person-photo',
+          src: optimizeImg(url),
+          alt: p.name || '',
+          loading: 'lazy',
+          decoding: 'async'
+        })
+      : el('div', { className: 'person-initials', 'aria-hidden': 'true', textContent: makeInitials(p.name) });
+
+    if (url) {
+      avatar.addEventListener('error', () => {
+        avatar.replaceWith(el('div', {
+          className: 'person-initials',
+          'aria-hidden': 'true',
+          textContent: makeInitials(p.name)
+        }));
+      }, { once: true });
+    }
+
+    const info = el('div', {}, [
+      el('strong', { textContent: p.name || '' }),
+      ...details.filter(Boolean).map(([text, cls]) => el('span', { className: cls || '', textContent: text }))
+    ]);
+
+    return el('div', { className: isChair ? 'person person-chair' : 'person' }, [avatar, info]);
+  }
+
+  function renderPeople() {
+    const byOrder = (a, b) => (Number(a.order) || 99) - (Number(b.order) || 99);
+
+    const staffBox = $('#staff-container');
+    if (staffBox && state.staff && state.staff.length) {
+      const sorted = [...state.staff].sort(byOrder);
+      const teaching = sorted.filter(s => s.isTeachingStaff !== false);
+      const support = sorted.filter(s => s.isTeachingStaff === false);
+      const out = [];
+
+      const addGroup = (title, items) => {
+        if (!items.length) return;
+        out.push(el('h2', { textContent: title }));
+        out.push(el('div', { className: 'people-grid' }, items.map(s =>
+          personCard(s, [
+            [s.role || '', 'person-role'],
+            [s.qualification || s.subject || '', ''],
+            [s.position || '', '']
+          ])
+        )));
+      };
+
+      addGroup(t('शिक्षक वर्ग', 'Teaching faculty'), teaching);
+      addGroup(t('प्रशासन तथा सहयोगी कर्मचारी', 'Administrative and support staff'), support);
+      if (out.length) staffBox.replaceChildren(...out);
+    }
+
+    const comBox = $('#committee-grid');
+    if (comBox && state.committee && state.committee.length) {
+      const sorted = [...state.committee].sort(byOrder);
+      comBox.replaceChildren(...sorted.map(c => {
+        const isChair = c.isChairperson === true || /chair|अध्यक्ष/i.test(String(c.role || ''));
+        const details = [[c.role || (isChair ? t('अध्यक्ष', 'Chairperson') : ''), 'person-role']];
+        if (c.contact && !isPlaceholderPhone(c.contact)) {
+          details.push([num(c.contact), 'tabular']);
+        }
+        return personCard(c, details, isChair);
+      }));
+    }
+  }
+
+  // ── Gallery ───────────────────────────────────────────────────────────────
+  function renderGallery() {
+    const grid = $('#gallery-grid');
+    if (!grid) return;
+    if (!state.gallery || !state.gallery.length) return;
+
+    const filterBox = $('#photo-filters');
+    renderFilters(filterBox, state.gallery.map(p => p.category || 'Other'), photoCat, c => {
+      photoCat = c;
+      renderGallery();
+    });
+
+    const items = state.gallery
+      .filter(p => photoCat === 'All' || (p.category || 'Other') === photoCat)
+      .filter(p => safeUrl(p.imageUrl || p.url));
+
+    if (!items.length) {
+      grid.replaceChildren(el('p', {
+        className: 'muted',
+        textContent: t('यस श्रेणीमा तस्बिर छैन।', 'No photos in this category.')
+      }));
+      return;
+    }
+
+    grid.replaceChildren(...items.map(p => {
+      const src = optimizeImg(p.imageUrl || p.url);
+      const caption = p.caption || catLabel(p.category || 'Other');
+      const fig = el('figure', {}, [
+        el('img', { src, alt: caption, loading: 'lazy', decoding: 'async' }),
+        el('figcaption', { textContent: caption })
+      ]);
+      const btn = el('button', { type: 'button', className: 'gallery-btn', 'aria-label': caption }, [fig]);
+      btn.addEventListener('click', () => {
+        openDialog([
+          el('img', { src, alt: caption }),
+          el('p', { className: 'muted small', textContent: caption })
+        ]);
+      });
+      return btn;
+    }));
+  }
+
+  // ── Settings (school & principal) ─────────────────────────────────────────
+  function renderSettings() {
+    const s = state.school || {};
+    const p = state.principal || {};
+
+    if (s.name && lang === 'en') {
+      $$('.dyn-school-name').forEach(node => { node.textContent = s.name; });
+    }
+
+    const bg = safeUrl(s.bgUrl);
+    if (bg) {
+      const heroImg = $('#hero-photo');
+      if (heroImg) heroImg.src = optimizeImg(bg);
+    }
+
+    const logo = safeUrl(s.logoUrl);
+    if (logo) {
+      $$('img[data-brand-logo]').forEach(img => { img.src = optimizeImg(logo); });
+    }
+
+    const email = String(s.email1 || '').trim();
+    if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $$('.dyn-email').forEach(a => {
+        a.href = 'mailto:' + email;
+        a.textContent = email;
+      });
+    }
+
+    // Strict guard: hide placeholder/dummy phone numbers
+    const phone = String(s.phone || '').trim();
+    if (!isPlaceholderPhone(phone)) {
+      const telHref = 'tel:' + phone.replace(/[^+\d]/g, '');
+      $$('.dyn-phone').forEach(a => {
+        a.href = telHref;
+        a.hidden = false;
+        const span = a.querySelector('.phone-text');
+        if (span) span.textContent = num(phone);
+      });
+    } else {
+      $$('.dyn-phone').forEach(a => { a.hidden = true; });
+    }
+
+    if (s.about && $('#about-text') && lang === 'en') {
+      $('#about-text').textContent = s.about;
+    }
+
+    // Optional calm static announcement bar (never scrolling marquee)
+    const bar = $('#announce-bar');
+    const barText = $('#announce-text');
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem('announceDismissed') === 'true'; } catch (e) {}
+    if (bar && barText && s.ticker && !dismissed) {
+      barText.textContent = s.ticker;
+      bar.hidden = false;
+    }
+
+    // Optional verified student count from admin panel (swap 4th slot to stay a balanced 4-col row; NEVER render statPassRate!)
+    const studentSlot = $('#dyn-students-fact');
+    const studentVal = $('#dyn-students-val');
+    const campusSlot = $('#verified-campus-fact');
+    if (studentSlot && studentVal && s.statStudents) {
+      const val = String(s.statStudents).trim();
+      const suf = String(s.statStudentsSuffix || '').trim();
+      if (val) {
+        studentVal.textContent = num(val) + suf;
+        studentSlot.hidden = false;
+        if (campusSlot) campusSlot.hidden = true;
+      }
+    }
+
+    // Principal details (message stays hidden if missing — never invent quote)
+    if (p.name && lang === 'en') {
+      $$('.principal-name').forEach(node => { node.textContent = p.name; });
+    }
+    const msg = String(p.message || '').trim();
+    $$('.principal-message').forEach(node => {
+      if (msg) {
+        node.textContent = msg;
+        node.hidden = false;
+      } else {
+        node.hidden = true;
+      }
+    });
+    const pPhoto = safeUrl(p.photoUrl);
+    if (pPhoto) {
+      $$('.principal-photo-slot').forEach(img => {
+        img.src = optimizeImg(pPhoto);
+        img.hidden = false;
+      });
+    }
+  }
+
+  // ── Language Toggle (Nepali default, English switch) ──────────────────────
+  function applyLanguage() {
+    document.documentElement.lang = lang;
+
+    const titleNe = document.body.dataset.titleNe;
+    const titleEn = document.body.dataset.titleEn;
+    if (titleNe && titleEn) {
+      document.title = t(titleNe, titleEn);
+    }
+
+    $$('[data-en]').forEach(node => {
+      if (node.dataset.ne === undefined) {
+        node.dataset.ne = node.textContent;
+      }
+      node.textContent = t(node.dataset.ne, node.dataset.en);
+    });
+
+    $$('[data-en-alt]').forEach(img => {
+      if (img.dataset.neAlt === undefined) img.dataset.neAlt = img.alt;
+      img.alt = t(img.dataset.neAlt, img.dataset.enAlt);
+    });
+
+    $$('[data-en-label]').forEach(node => {
+      if (node.dataset.neLabel === undefined) node.dataset.neLabel = node.getAttribute('aria-label') || '';
+      node.setAttribute('aria-label', t(node.dataset.neLabel, node.dataset.enLabel));
+    });
+
+    const langBtn = $('#lang-toggle');
+    if (langBtn) {
+      const lbl = langBtn.querySelector('.lang-label');
+      if (lbl) lbl.textContent = t('English', 'नेपाली');
+      else langBtn.textContent = t('English', 'नेपाली');
+      langBtn.setAttribute('aria-label', t('Switch language to English', 'नेपाली भाषामा हेर्नुहोस्'));
+    }
+
+    renderSettings();
+    renderNotices();
+    renderPeople();
+    renderGallery();
+  }
+
+  const langBtn = $('#lang-toggle');
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      lang = lang === 'ne' ? 'en' : 'ne';
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      applyLanguage();
+    });
+  }
+
+  // ── Accessible Mobile Drawer Menu ─────────────────────────────────────────
+  const menuBtn = $('#menu-toggle');
+  const nav = $('#site-nav');
+  let backdrop = $('#nav-backdrop');
+  if (!backdrop) {
+    backdrop = el('div', { id: 'nav-backdrop', className: 'nav-backdrop' });
+    document.body.append(backdrop);
+  }
+
+  function setMenu(open) {
+    if (!nav || !menuBtn) return;
+    nav.classList.toggle('open', open);
+    backdrop.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  if (menuBtn && nav) {
+    menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+    backdrop.addEventListener('click', () => setMenu(false));
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+  }
+
+  // Dismissible announcement bar
+  const announceClose = $('#announce-close');
+  if (announceClose) {
+    announceClose.addEventListener('click', () => {
+      const bar = $('#announce-bar');
+      if (bar) bar.hidden = true;
+      try { sessionStorage.setItem('announceDismissed', 'true'); } catch (e) {}
+    });
+  }
+
+  // Static photo lightbox triggers (for campus showcase & gallery fallback)
+  document.addEventListener('click', e => {
+    const trigger = e.target.closest('[data-lightbox-img]');
+    if (!trigger) return;
+    const img = trigger.querySelector('img');
+    if (!img) return;
+    const caption = trigger.dataset.captionNe && trigger.dataset.captionEn
+      ? t(trigger.dataset.captionNe, trigger.dataset.captionEn)
+      : (img.alt || '');
+    openDialog([
+      el('img', { src: img.currentSrc || img.src, alt: caption }),
+      caption ? el('p', { className: 'muted small', textContent: caption }) : document.createTextNode('')
+    ]);
+  });
+
+  // Click-to-load OpenStreetMap embed (saves data on slow mobile connections)
+  $$('[data-load-map]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.loadMap);
+      if (!target) return;
+      const iframe = el('iframe', {
+        className: 'map-frame',
+        title: t('विद्यालयको स्थान नक्सा', 'School location map'),
+        loading: 'lazy',
+        src: 'https://www.openstreetmap.org/export/embed.html?bbox=85.29%2C26.98%2C85.36%2C27.08&layer=mapnik&marker=27.0392%2C85.3265'
+      });
+      target.replaceChildren(iframe);
+    });
+  });
+
+  // Honest mailto contact form (no misleading fake server submission!)
+  const form = $('#message-form');
+  if (form) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const emailLink = $('.dyn-email');
+      const to = (emailLink && emailLink.textContent.trim()) || 'nepalsecondaryschool.bdn@gmail.com';
+      const subj = String(fd.get('subject') || 'School Inquiry');
+      const body = [
+        String(fd.get('message') || ''),
+        '',
+        String(fd.get('name') || ''),
+        String(fd.get('contact') || '')
+      ].join('\n');
+      const status = $('#form-status');
+      if (status) {
+        status.hidden = false;
+        status.textContent = t(
+          'तपाईंको इमेल एप खुल्दैछ। नखुलेमा nepalsecondaryschool.bdn@gmail.com मा सिधै इमेल पठाउनुहोस्।',
+          'Opening your email app. If it does not open, email nepalsecondaryschool.bdn@gmail.com directly.'
+        );
+      }
+      location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
+  // Initial render (Nepali first, instant fallback notice)
+  applyLanguage();
+
+  // ── Live Firestore Subscriptions (unchanged collection & field names) ─────
+  if (typeof db === 'undefined') return;
+  const onErr = err => console.error('Firestore read error:', err);
+
+  ['school', 'principal'].forEach(docId => {
+    db.collection('settings').doc(docId).onSnapshot(doc => {
+      if (!doc.exists) return;
+      state[docId] = doc.data();
+      renderSettings();
+    }, onErr);
+  });
+
+  ['notices', 'staff', 'committee', 'gallery'].forEach(colName => {
+    db.collection(colName).onSnapshot(snap => {
+      const rows = snap.docs.map(d => d.data());
+      if (colName === 'notices' || colName === 'gallery') {
+        rows.sort((a, b) => toMillis(b) - toMillis(a));
+      }
+      if (!rows.length && snap.metadata && snap.metadata.fromCache) return;
+      state[colName] = rows;
+
+      if (colName === 'notices') {
+        renderNotices();
+        const isHome = location.pathname === '/' || location.pathname === '/index.html' || location.pathname === '/home';
+        const splash = isHome ? rows.find(n => n.isSplash === true) : null;
+        let seen = false;
+        try { seen = sessionStorage.getItem('splashNoticeClosed') === 'true'; } catch (e) {}
+        if (splash && !seen) {
+          openNotice(splash);
+          try { sessionStorage.setItem('splashNoticeClosed', 'true'); } catch (e) {}
+        }
+      } else if (colName === 'gallery') {
+        renderGallery();
+      } else {
+        renderPeople();
+      }
+    }, onErr);
+  });
+})();
