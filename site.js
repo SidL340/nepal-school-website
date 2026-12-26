@@ -111,10 +111,13 @@
     notices: null,
     staff: null,
     committee: null,
-    gallery: null
+    gallery: null,
+    results: null
   };
   let noticeCat = 'All';
   let photoCat = 'All';
+  let resultClass = 'All';
+  let resultSearch = '';
 
   // ── Accessible Modal Dialog ───────────────────────────────────────────────
   function openDialog(children, headTitle = '') {
@@ -548,6 +551,81 @@
         img.hidden = false;
       });
     }
+
+    // Dynamic Google Maps settings (edited in manage.html → School Info)
+    const mapsUrl = safeUrl(s.mapsUrl);
+    if (mapsUrl) {
+      $$('[data-maps-link]').forEach(a => { a.href = mapsUrl; });
+    }
+    if (s.mapCoords && String(s.mapCoords).trim()) {
+      $$('[data-map-coords]').forEach(el => { el.textContent = String(s.mapCoords).trim(); });
+    }
+    if (s.mapCoordsDms && String(s.mapCoordsDms).trim()) {
+      $$('[data-map-coords-dms]').forEach(el => { el.textContent = String(s.mapCoordsDms).trim(); });
+    }
+    const embedUrl = safeUrl(s.mapEmbedUrl);
+    if (embedUrl && /^https:\/\/(www\.google\.com\/maps\/embed|maps\.google\.com\/maps)/i.test(embedUrl)) {
+      $$('iframe[data-map-frame]').forEach(fr => {
+        if (fr.src !== embedUrl) fr.src = embedUrl;
+      });
+    }
+  }
+
+  // ── Exam Results Lookup (notices.html#results) ────────────────────────────
+  function renderResults() {
+    const section = $('#results');
+    const listBox = $('#results-list');
+    const filterSel = $('#result-class-filter');
+    if (!section || !listBox) return;
+    const rows = Array.isArray(state.results) ? state.results : [];
+    if (!rows.length) { section.hidden = true; return; }
+    section.hidden = false;
+
+    if (filterSel) {
+      const classes = ['All', ...new Set(rows.map(r => r.classLevel || 'All Classes'))];
+      if (!classes.includes(resultClass)) resultClass = 'All';
+      filterSel.replaceChildren(...classes.map(c => el('option', {
+        value: c,
+        selected: c === resultClass,
+        textContent: c === 'All' ? t('सबै कक्षा', 'All classes') : c
+      })));
+    }
+
+    const filtered = rows.filter(r => {
+      if (resultClass !== 'All' && (r.classLevel || 'All Classes') !== resultClass) return false;
+      if (resultSearch) {
+        const hay = `${r.title || ''} ${r.classLevel || ''} ${r.examType || ''} ${r.year || ''} ${r.notes || ''}`.toLowerCase();
+        if (!hay.includes(resultSearch)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      listBox.replaceChildren(el('p', { className: 'muted', textContent: t('खोजी अनुसार नतिजा भेटिएन।', 'No matching result sheets found.') }));
+      return;
+    }
+
+    listBox.replaceChildren(...filtered.map(r => {
+      const url = safeUrl(r.fileUrl);
+      const isPdf = url && /\.pdf(\?|$)/i.test(url);
+      return el('article', { className: 'notice-row' }, [
+        el('div', { className: 'notice-row-meta' }, [
+          el('span', { className: 'badge badge-blue', textContent: r.classLevel || t('सबै कक्षा', 'All') }),
+          r.year ? el('span', { className: 'small muted tabular', textContent: num(r.year) }) : document.createTextNode('')
+        ]),
+        el('div', { className: 'notice-row-body' }, [
+          el('h3', { textContent: r.title || t('नतिजा पत्र', 'Result sheet') }),
+          el('p', { className: 'small muted', textContent: [r.examType, r.publishedDate, r.notes].filter(Boolean).join(' · ') })
+        ]),
+        url ? el('a', {
+          className: 'btn btn-blue btn-sm',
+          href: url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          textContent: isPdf ? t('PDF खोल्नुहोस् ↗', 'Open PDF ↗') : t('हेर्नुहोस् ↗', 'View ↗')
+        }) : document.createTextNode('')
+      ]);
+    }));
   }
 
   // ── Language Toggle (Nepali default, English switch) ──────────────────────
@@ -582,6 +660,11 @@
       node.setAttribute('title', t(node.dataset.neTitle, node.dataset.enTitle));
     });
 
+    $$('[data-en-placeholder]').forEach(node => {
+      if (node.dataset.nePlaceholder === undefined) node.dataset.nePlaceholder = node.getAttribute('placeholder') || '';
+      node.setAttribute('placeholder', t(node.dataset.nePlaceholder, node.dataset.enPlaceholder));
+    });
+
     const langBtn = $('#lang-toggle');
     if (langBtn) {
       const lbl = langBtn.querySelector('.lang-label');
@@ -592,6 +675,7 @@
 
     renderSettings();
     renderNotices();
+    renderResults();
     renderPeople();
     renderGallery();
   }
@@ -790,30 +874,73 @@
     });
   });
 
-  // Honest mailto contact form (no misleading fake server submission!)
+  const resSearchEl = $('#result-search');
+  if (resSearchEl) resSearchEl.addEventListener('input', e => { resultSearch = e.target.value.toLowerCase(); renderResults(); });
+  const resFilterEl = $('#result-class-filter');
+  if (resFilterEl) resFilterEl.addEventListener('change', e => { resultClass = e.target.value; renderResults(); });
+
+  // Contact / Admission inquiry form: tries Firestore inbox first, falls back cleanly to mailto:
   const form = $('#message-form');
   if (form) {
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim().slice(0, 120);
+      const contact = String(fd.get('contact') || '').trim().slice(0, 120);
+      const subject = String(fd.get('subject') || 'General').trim().slice(0, 60);
+      const message = String(fd.get('message') || '').trim().slice(0, 2000);
       const emailLink = $('.dyn-email');
       const to = (emailLink && emailLink.textContent.trim()) || 'nepalsecondaryschool.bdn@gmail.com';
-      const subj = String(fd.get('subject') || 'School Inquiry');
-      const body = [
-        String(fd.get('message') || ''),
-        '',
-        String(fd.get('name') || ''),
-        String(fd.get('contact') || '')
-      ].join('\n');
       const status = $('#form-status');
+      const submitBtn = $('#message-submit-btn');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = t('पठाइँदैछ...', 'Sending...');
+      }
+      if (typeof db !== 'undefined' && firebase && firebase.firestore) {
+        try {
+          await db.collection('inquiries').add({
+            name,
+            contact,
+            subject,
+            message,
+            status: 'new',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          form.reset();
+          if (status) {
+            status.hidden = false;
+            status.style.color = '#157347';
+            status.textContent = t(
+              'धन्यवाद! तपाईंको सन्देश विद्यालय कार्यालयमा सुरक्षित रूपमा दर्ता भयो।',
+              'Thank you! Your inquiry has been saved to the school office inbox.'
+            );
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = t('सन्देश पठाउनुहोस्', 'Send inquiry');
+          }
+          return;
+        } catch (err) {
+          console.warn('Firestore inquiry write blocked, falling back to mailto:', err);
+        }
+      }
+
+      const body = [message, '', name, contact].join('\n');
       if (status) {
         status.hidden = false;
+        status.style.color = '';
         status.textContent = t(
-          'तपाईंको इमेल एप खुल्दैछ। नखुलेमा nepalsecondaryschool.bdn@gmail.com मा सिधै इमेल पठाउनुहोस्।',
+          'इमेल एप खुल्दैछ। नखुलेमा nepalsecondaryschool.bdn@gmail.com मा सिधै इमेल पठाउनुहोस्।',
           'Opening your email app. If it does not open, email nepalsecondaryschool.bdn@gmail.com directly.'
         );
       }
-      location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = t('सन्देश पठाउनुहोस्', 'Send inquiry');
+      }
+      location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
   }
 
@@ -832,10 +959,10 @@
     }, onErr);
   });
 
-  ['notices', 'staff', 'committee', 'gallery'].forEach(colName => {
+  ['notices', 'staff', 'committee', 'gallery', 'results'].forEach(colName => {
     db.collection(colName).onSnapshot(snap => {
       const rows = snap.docs.map(d => d.data());
-      if (colName === 'notices' || colName === 'gallery') {
+      if (colName === 'notices' || colName === 'gallery' || colName === 'results') {
         rows.sort((a, b) => toMillis(b) - toMillis(a));
       }
       if (!rows.length && snap.metadata && snap.metadata.fromCache) return;
@@ -851,6 +978,8 @@
           openNotice(splash);
           try { sessionStorage.setItem('splashNoticeClosed', 'true'); } catch (e) {}
         }
+      } else if (colName === 'results') {
+        renderResults();
       } else if (colName === 'gallery') {
         renderGallery();
       } else {

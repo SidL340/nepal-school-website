@@ -664,8 +664,22 @@
           <span data-ne="तस्बिर संग्रह">Gallery</span>
           <span class="nav-count" id="nav-count-gallery">–</span>
         </button>
+        <button type="button" class="nav-item" data-section="results">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-ne="नतिजा / परीक्षाफल">Results</span>
+          <span class="nav-count" id="nav-count-results">–</span>
+        </button>
+        <button type="button" class="nav-item" data-section="inquiries">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span data-ne="सोधपुछ इनबक्स">Inquiries</span>
+          <span class="nav-count" id="nav-count-inquiries">–</span>
+        </button>
 
-        <div class="nav-group-label" data-ne="विद्यालय सेटिङ">School Settings</div>
+        <div class="nav-group-label" data-ne="पोर्टल र सेटिङ">Portals & Settings</div>
+        <button type="button" class="nav-item" data-section="hajiri">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span data-ne="हाजिरी नेपाल">Hajiri Nepal</span>
+        </button>
         <button type="button" class="nav-item" data-section="school">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
           <span data-ne="विद्यालय विवरण">School Info</span>
@@ -724,14 +738,22 @@
             </div>
           </div>
 
-          <div class="stats-row">
+          <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));">
             <button type="button" class="stat-box" data-goto="notices">
               <div class="num" id="stat-notices">–</div>
               <div class="lbl" data-ne="सूचनाहरू">Notices</div>
             </button>
+            <button type="button" class="stat-box" data-goto="inquiries" style="border-top-color:var(--rose);">
+              <div class="num" id="stat-inquiries">–</div>
+              <div class="lbl" data-ne="नयाँ सोधपुछ">New Inquiries</div>
+            </button>
+            <button type="button" class="stat-box" data-goto="results">
+              <div class="num" id="stat-results">–</div>
+              <div class="lbl" data-ne="नतिजा पत्र">Results</div>
+            </button>
             <button type="button" class="stat-box" data-goto="staff">
               <div class="num" id="stat-staff">–</div>
-              <div class="lbl" data-ne="शिक्षक तथा कर्मचारी">Staff Members</div>
+              <div class="lbl" data-ne="शिक्षक/कर्मचारी">Staff</div>
             </button>
             <button type="button" class="stat-box" data-goto="committee">
               <div class="num" id="stat-committee">–</div>
@@ -739,7 +761,7 @@
             </button>
             <button type="button" class="stat-box" data-goto="gallery">
               <div class="num" id="stat-gallery">–</div>
-              <div class="lbl" data-ne="तस्बिर संग्रह">Gallery Photos</div>
+              <div class="lbl" data-ne="तस्बिर संग्रह">Gallery</div>
             </button>
           </div>
 
@@ -823,8 +845,17 @@
               <div class="form-group">
                 <label for="notice-date" data-ne="मिति *">Date *</label>
                 <div class="inline-input">
-                  <input type="text" id="notice-date" placeholder="YYYY-MM-DD or २०८३/०३/१६" autocomplete="off">
-                  <button type="button" class="btn btn-outline btn-sm" id="notice-today-btn" data-ne="आज">Today</button>
+                  <input type="text" id="notice-date" placeholder="२०८३/०९/११ or 2026-12-26" autocomplete="off">
+                  <button type="button" class="btn btn-yellow btn-sm" id="notice-today-bs-btn" data-ne="आज (वि.सं.)">Today B.S.</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="notice-today-btn" data-ne="आज (A.D.)">A.D.</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="notice-bs-toggle" aria-expanded="false" data-ne="पात्रो">Picker</button>
+                </div>
+                <div id="notice-bs-picker" class="upload-preview" style="margin-top:8px;flex-wrap:wrap;gap:8px;background:var(--blue-soft);border-color:#cddbf0;" hidden>
+                  <select id="bs-pick-y" aria-label="B.S. Year" style="min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:var(--white);"></select>
+                  <select id="bs-pick-m" aria-label="B.S. Month" style="min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:var(--white);"></select>
+                  <select id="bs-pick-d" aria-label="B.S. Day" style="min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:var(--white);"></select>
+                  <label class="small" style="display:inline-flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" id="bs-pick-ne" checked> <span data-ne="नेपाली अंक">Nepali digits</span></label>
+                  <button type="button" class="btn btn-primary btn-xs" id="bs-pick-apply" data-ne="मिति राख्नुहोस्">Insert</button>
                 </div>
               </div>
             </div>
@@ -1166,13 +1197,34 @@
               <div class="form-group"><label for="school-facebook2">Facebook URL 2</label><input type="url" id="school-facebook2" placeholder="https://facebook.com/..."></div>
             </div>
 
-            <div class="upload-preview" style="margin-bottom:14px;background:var(--blue-soft);border-color:#cddbf0;">
-              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--blue);"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <div class="meta" style="flex:1;">
-                <strong data-ne="सत्यापित Google Maps स्थान">Verified Google Maps Pin</strong>
-                <span>27.021745° N, 85.369497° E (27°01'18.3"N, 85°22'10.2"E) · श्री नेपाल माध्यमिक विद्यालय विश्रामपुर, रौतहट</span>
+            <div class="card-head">
+              <h3 data-ne="Google Maps स्थान र निर्देशांक">Google Maps Link & Coordinates</h3>
+              <button type="button" class="btn btn-outline btn-xs" id="map-reset-default-btn" data-ne="सत्यापित पूर्वनिर्धारित राख्नुहोस्">Reset Verified Default</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="school-maps-url" data-ne="Google Maps सेयर लिंक">Google Maps Share Link</label>
+                <div class="inline-input">
+                  <input type="url" id="school-maps-url" placeholder="https://maps.app.goo.gl/f2J6F9aM2y2PzLCy9">
+                  <a class="btn btn-outline btn-sm" id="map-open-preview" href="https://maps.app.goo.gl/f2J6F9aM2y2PzLCy9" target="_blank" rel="noopener noreferrer" data-ne="खोल्नु ↗">Open ↗</a>
+                </div>
               </div>
-              <a class="btn btn-outline btn-sm" href="https://maps.app.goo.gl/f2J6F9aM2y2PzLCy9" target="_blank" rel="noopener noreferrer" data-ne="नक्सा खोल्नुहोस् ↗">Open Pin ↗</a>
+              <div class="form-group">
+                <label for="school-map-coords" data-ne="दशमलव निर्देशांक">Coordinates (Decimal)</label>
+                <input type="text" id="school-map-coords" placeholder="27.021745° N, 85.369497° E">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="school-map-coords-dms" data-ne="DMS निर्देशांक">Coordinates (DMS)</label>
+                <input type="text" id="school-map-coords-dms" placeholder='27°01&#39;18.3"N, 85°22&#39;10.2"E'>
+              </div>
+              <div class="form-group">
+                <label for="school-map-embed-url">
+                  <span data-ne="Embed URL (वा पूरा iframe पेस्ट गर्नुहोस्)">Embed URL (or paste full iframe)</span>
+                </label>
+                <input type="text" id="school-map-embed-url" placeholder="https://www.google.com/maps/embed?pb=...">
+              </div>
             </div>
 
             <div class="form-group">
@@ -1255,11 +1307,164 @@
           </div>
         </section>
 
+        <!-- ── RESULTS MANAGER ── -->
+        <section id="section-results" class="content-panel">
+          <div class="panel-header">
+            <h2 data-ne="नतिजा तथा परीक्षाफल व्यवस्थापन">Results & Exam Sheets</h2>
+            <p data-ne="SEE, NEB वा त्रैमासिक परीक्षाफल PDF/तस्बिर अपलोड गर्नुहोस् — सूचना पृष्ठमा विद्यार्थीहरूले कक्षा अनुसार खोज्न सक्छन्।">Upload SEE, NEB, or terminal result PDFs/images. Published sheets appear in the searchable Results section on /notices.</p>
+          </div>
+
+          <div class="card card-highlight" id="result-form-card">
+            <div class="card-head">
+              <h3 id="result-form-title" data-ne="+ नयाँ नतिजा पत्र थप्नुहोस्">+ Add Result Sheet</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="result-cancel-btn" hidden data-ne="सम्पादन रद्द">Cancel Edit</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="result-title" data-ne="शीर्षक *">Title *</label>
+                <input type="text" id="result-title" placeholder="e.g. First Terminal Result 2083 — Class 10">
+              </div>
+              <div class="form-group">
+                <label for="result-class" data-ne="कक्षा">Class / Level</label>
+                <select id="result-class">
+                  <option value="All Classes">All Classes</option>
+                  <option value="ECD">ECD</option>
+                  <option value="Class 1–5">Class 1–5</option>
+                  <option value="Class 6–8">Class 6–8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10 (SEE)">Class 10 (SEE)</option>
+                  <option value="Class 11">Class 11</option>
+                  <option value="Class 12 (NEB)">Class 12 (NEB)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="result-exam" data-ne="परीक्षा">Exam Type</label>
+                <select id="result-exam">
+                  <option value="First Terminal">First Terminal</option>
+                  <option value="Second Terminal">Second Terminal</option>
+                  <option value="Final / Annual">Final / Annual</option>
+                  <option value="Pre-Board">Pre-Board</option>
+                  <option value="SEE">SEE</option>
+                  <option value="NEB (+2)">NEB (+2)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="result-year" data-ne="वर्ष (वि.सं.)">Year (B.S.)</label>
+                <input type="text" id="result-year" value="2083" placeholder="2083">
+              </div>
+              <div class="form-group">
+                <label for="result-date" data-ne="प्रकाशन मिति">Published Date</label>
+                <div class="inline-input">
+                  <input type="text" id="result-date" placeholder="२०८३/०९/११">
+                  <button type="button" class="btn btn-outline btn-sm" id="result-today-bs-btn" data-ne="आज">B.S.</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="result-file" data-ne="PDF वा तस्बिर अपलोड">Upload PDF or Image</label>
+                <input type="file" id="result-file" accept="application/pdf,image/*">
+              </div>
+              <div class="form-group">
+                <label for="result-url" data-ne="वा सिधा लिंक (ऐच्छिक)">Or direct PDF/Drive URL</label>
+                <input type="url" id="result-url" placeholder="https://...">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="result-notes" data-ne="थप जानकारी (ऐच्छिक)">Notes (Optional)</label>
+              <input type="text" id="result-notes" placeholder="e.g. Collect original marksheet from office on Sunday">
+            </div>
+            <div class="progress-wrap" id="result-progress-wrap">
+              <div class="progress-label" id="result-progress-label">Uploading...</div>
+              <div class="progress-bar"><div class="progress-fill" id="result-progress"></div></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="result-save-btn" data-ne="+ नतिजा प्रकाशन गर्नुहोस्">+ Publish Result Sheet</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="result-admin-search" placeholder="Search result sheets...">
+            </div>
+            <div class="filter-tabs" id="result-admin-filters"></div>
+          </div>
+          <div id="results-admin-list"><div class="empty">Loading results...</div></div>
+        </section>
+
+        <!-- ── INQUIRIES INBOX ── -->
+        <section id="section-inquiries" class="content-panel">
+          <div class="panel-header">
+            <h2 data-ne="सोधपुछ र भर्ना इनबक्स">Inquiry & Admission Inbox</h2>
+            <p data-ne="सम्पर्क पृष्ठबाट आएका अभिभावक तथा विद्यार्थीका प्रश्नहरू यहाँ देखिन्छन्।">Messages submitted via the Contact page form. Mark replied, archive, or reply by phone/email.</p>
+          </div>
+          <div class="upload-preview" style="margin-bottom:14px;background:var(--yellow-soft);border-color:#ebd073;">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="color:#7a5500;"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <div class="meta" style="flex:1;">
+              <strong data-ne="महत्त्वपूर्ण सुरक्षा सूचना">Firestore Rules Privacy Reminder</strong>
+              <span data-ne="अभिभावकको फोन/सन्देश गोप्य राख्न FIREBASE-RULES-SETUP.md अनुसार Firebase Console मा नियम अद्यावधिक गर्नुहोस्।">Update Firestore rules in Firebase Console (see FIREBASE-RULES-SETUP.md) so visitors can submit inquiries while only logged-in admins can read them.</span>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="inquiry-search" placeholder="Search name, phone, message...">
+            </div>
+            <div class="filter-tabs" id="inquiry-filters"></div>
+          </div>
+          <div id="inquiries-list"><div class="empty">Loading inquiries...</div></div>
+        </section>
+
+        <!-- ── HAJIRI NEPAL ── -->
+        <section id="section-hajiri" class="content-panel">
+          <div class="panel-header">
+            <h2 data-ne="हाजिरी नेपाल (Attendance Portal)">Hajiri Nepal Attendance Portal</h2>
+            <p data-ne="दैनिक शिक्षक तथा विद्यार्थी हाजिरी प्रणालीको छिटो पहुँच।">Quick launcher for the school's digital attendance system.</p>
+          </div>
+          <div class="card card-highlight">
+            <div class="card-head">
+              <h3 data-ne="हाजिरी नेपाल खोल्नुहोस्">Open Hajiri Nepal</h3>
+              <span class="badge badge-ok">https://hajirinepal.vercel.app</span>
+            </div>
+            <p class="small muted" style="margin-bottom:14px;" data-ne="सुरक्षा नीतिका कारण (X-Frame-Options: DENY) हाजिरी नेपाललाई ब्राउजरले भित्र iframe मा देखाउन दिँदैन। त्यसैले तलको बटनबाट सिधै नयाँ ट्याब वा सँगै खुल्ने विन्डोमा खोल्नुहोस्।">For security, Hajiri Nepal blocks iframe embedding (<code>X-Frame-Options: DENY</code>), so browsers cannot display it inside an admin frame. Launch it directly below or open it in a side-by-side window.</p>
+            <div class="btn-row">
+              <a class="btn btn-primary" href="https://hajirinepal.vercel.app" target="_blank" rel="noopener noreferrer" data-ne="नयाँ ट्याबमा खोल्नुहोस् ↗">Open in New Tab ↗</a>
+              <button type="button" class="btn btn-yellow" id="hajiri-popup-btn" data-ne="छुट्टै विन्डोमा खोल्नुहोस्">Open Side-by-Side Window</button>
+              <button type="button" class="btn btn-outline" id="hajiri-copy-btn" data-ne="/hajiri लिंक कपी गर्नुहोस्">Copy /hajiri Link</button>
+            </div>
+          </div>
+        </section>
+
         <!-- ── BACKUP & TOOLS ── -->
         <section id="section-tools" class="content-panel">
           <div class="panel-header">
             <h2 data-ne="ब्याकअप र उपकरणहरू">Backup & Tools</h2>
-            <p data-ne="विद्यालयको अभिलेख सुरक्षित राख्न JSON ब्याकअप र Excel (CSV) डाउनलोड गर्नुहोस्।">Download safe backups of your Firestore records and manage your admin account.</p>
+            <p data-ne="विद्यालयको अभिलेख सुरक्षित राख्न JSON ब्याकअप र Excel (CSV) डाउनलोड गर्नुहोस्।">Download safe backups of your Firestore records, convert Nepali dates, and manage your account.</p>
+          </div>
+
+          <div class="card card-highlight">
+            <div class="card-head"><h3 data-ne="नेपाली (वि.सं.) ↔ अङ्ग्रेजी (A.D.) मिति रूपान्तरक">Nepali (B.S.) ↔ English (A.D.) Date Converter</h3><span class="badge badge-blue">2080–2086 B.S.</span></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="conv-ad" data-ne="अङ्ग्रेजी मिति (A.D.)">English Date (A.D.)</label>
+                <input type="date" id="conv-ad" min="2023-04-14" max="2030-04-13">
+              </div>
+              <div class="form-group">
+                <label for="conv-bs-out" data-ne="नेपाली मिति (वि.सं.)">Nepali Date (B.S.)</label>
+                <div class="inline-input">
+                  <input type="text" id="conv-bs-out" readonly>
+                  <button type="button" class="btn btn-outline btn-sm" id="conv-copy-bs" data-ne="कपी">Copy</button>
+                </div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="form-row-3">
+              <div class="form-group"><label for="conv-bs-y" data-ne="वर्ष (वि.सं.)">B.S. Year</label><select id="conv-bs-y"></select></div>
+              <div class="form-group"><label for="conv-bs-m" data-ne="महिना">Month</label><select id="conv-bs-m"></select></div>
+              <div class="form-group"><label for="conv-bs-d" data-ne="गते">Day</label><select id="conv-bs-d"></select></div>
+            </div>
+            <p class="small" style="font-weight:600;color:var(--blue-deep);"><span data-ne="अङ्ग्रेजी मिति: ">Converted A.D. Date: </span><span id="conv-ad-out" class="tabular">–</span></p>
           </div>
 
           <div class="card">
@@ -1268,6 +1473,8 @@
             <div class="btn-row">
               <button type="button" class="btn btn-primary" id="export-json-btn" data-ne="पूर्ण ब्याकअप डाउनलोड (JSON)">Download Full Backup (JSON)</button>
               <button type="button" class="btn btn-outline" id="export-notices-csv" data-ne="सूचना CSV">Notices CSV</button>
+              <button type="button" class="btn btn-outline" id="export-results-csv" data-ne="नतिजा CSV">Results CSV</button>
+              <button type="button" class="btn btn-outline" id="export-inquiries-csv" data-ne="सोधपुछ CSV">Inquiries CSV</button>
               <button type="button" class="btn btn-outline" id="export-staff-csv" data-ne="कर्मचारी CSV">Staff CSV</button>
               <button type="button" class="btn btn-outline" id="export-committee-csv" data-ne="समिति CSV">Committee CSV</button>
             </div>
@@ -1459,26 +1666,90 @@
     });
   }
 
+  // ── Verified Defaults & Nepali B.S. Calendar (2080–2086 B.S.) ───────────
+  const DEFAULT_MAPS_URL = 'https://maps.app.goo.gl/f2J6F9aM2y2PzLCy9';
+  const DEFAULT_MAP_COORDS = '27.021745° N, 85.369497° E';
+  const DEFAULT_MAP_DMS = '27°01\'18.3"N, 85°22\'10.2"E';
+  const DEFAULT_MAP_EMBED = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3554.26646428415!2d85.36949740000001!3d27.021744699999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39ec9d8377c90265%3A0x7fce6aa93880e6ff!2z4KS24KWN4KSw4KWAIOCkqOClh-CkquCkvuCksiDgpK7gpL7gpKfgpY3gpK_gpK7gpL_gpJUg4KS14KS_4KSm4KWN4KSv4KS-4KSy4KSvIOCkteCkv-CktuCljeCksOCkvuCkruCkquClgeCksCwg4KSw4KWM4KSk4KS54KSf!5e0!3m2!1sne!2snp!4v1798256283665!5m2!1sne!2snp';
+
+  const BS_MONTHS = [
+    ['बैशाख', 'Baisakh'], ['जेठ', 'Jestha'], ['असार', 'Asar'], ['साउन', 'Shrawan'],
+    ['भदौ', 'Bhadra'], ['असोज', 'Ashwin'], ['कार्तिक', 'Kartik'], ['मंसिर', 'Mangsir'],
+    ['पुस', 'Poush'], ['माघ', 'Magh'], ['फागुन', 'Falgun'], ['चैत', 'Chaitra']
+  ];
+  const BS_DAYS = {
+    2080: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+    2081: [31, 31, 32, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+    2082: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+    2083: [31, 31, 32, 31, 31, 30, 30, 30, 30, 29, 30, 30],
+    2084: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
+    2085: [31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30],
+    2086: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30]
+  };
+  const BS_ANCHOR_UTC = Date.UTC(2023, 3, 14); // 2080-01-01 B.S. = 2023-04-14 A.D.
+  const toNeDigits = v => String(v).replace(/\d/g, d => '०१२३४५६७८९'[d]);
+  const pad2 = n => String(n).padStart(2, '0');
+
+  function adToBs(dateObj) {
+    const utc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    let delta = Math.round((utc - BS_ANCHOR_UTC) / 86400000);
+    if (delta < 0) return null;
+    for (const yr of Object.keys(BS_DAYS).map(Number).sort((a, b) => a - b)) {
+      const months = BS_DAYS[yr];
+      for (let mi = 0; mi < 12; mi++) {
+        if (delta < months[mi]) return { y: yr, m: mi + 1, d: delta + 1 };
+        delta -= months[mi];
+      }
+    }
+    return null;
+  }
+
+  function bsToAd(y, m, d) {
+    let days = 0;
+    for (const yr of Object.keys(BS_DAYS).map(Number).sort((a, b) => a - b)) {
+      if (yr < y) {
+        days += BS_DAYS[yr].reduce((a, b) => a + b, 0);
+      } else if (yr === y) {
+        for (let mi = 0; mi < m - 1; mi++) days += BS_DAYS[yr][mi];
+        days += d - 1;
+        break;
+      }
+    }
+    return new Date(BS_ANCHOR_UTC + days * 86400000);
+  }
+
+  function fmtBs(bs, nepaliDigits = true) {
+    if (!bs) return new Date().toISOString().slice(0, 10);
+    const s = `${bs.y}/${pad2(bs.m)}/${pad2(bs.d)}`;
+    return nepaliDigits ? toNeDigits(s) : s;
+  }
+
   // ── State ───────────────────────────────────────────────────────────────
   const state = {
-    notices: [], staff: [], committee: [], gallery: [],
+    notices: [], staff: [], committee: [], gallery: [], results: [], inquiries: [],
     school: {}, principal: {},
     noticeFilter: 'All', noticeSearch: '',
     staffFilter: 'all', staffSearch: '',
     memberSearch: '',
     galleryCat: 'All', gallerySearch: '',
+    resultFilter: 'All Classes', resultSearch: '',
+    inquiryFilter: 'all', inquirySearch: '',
     editingNoticeId: null, editingStaffId: null, editingMemberId: null,
-    editingGalleryId: null
+    editingGalleryId: null, editingResultId: null
   };
 
   const GALLERY_CATS = ['All', 'Building', 'Lab', 'Classroom', 'Events', 'Ground', 'Other'];
   const NOTICE_CATS = ['All', 'Admissions', 'Exam', 'Result', 'Holiday', 'Meeting', 'General', 'Important', 'Splash'];
+  const RESULT_CLASSES = ['All Classes', 'ECD', 'Class 1–5', 'Class 6–8', 'Class 9', 'Class 10 (SEE)', 'Class 11', 'Class 12 (NEB)'];
   const SECTION_TITLES = {
     overview: ['Overview', 'अवलोकन'],
     notices: ['Notice Board', 'सूचना पाटी'],
     staff: ['Staff Directory', 'शिक्षक तथा कर्मचारी'],
     committee: ['Management Committee', 'व्यवस्थापन समिति'],
     gallery: ['Photo Gallery', 'तस्बिर संग्रह'],
+    results: ['Results & Exam Sheets', 'नतिजा तथा परीक्षाफल'],
+    inquiries: ['Inquiry & Admission Inbox', 'सोधपुछ इनबक्स'],
+    hajiri: ['Hajiri Nepal Attendance', 'हाजिरी नेपाल'],
     school: ['School Information', 'विद्यालय विवरण'],
     principal: ['Principal Details', 'प्रधानाध्यापकको विवरण'],
     tools: ['Backup & Tools', 'ब्याकअप र उपकरणहरू']
@@ -1648,6 +1919,24 @@
         renderCounts(); renderOverview(); renderGallery();
       }, err => toast('Gallery error: ' + err.message, 'error')),
 
+      db.collection('results').onSnapshot(snap => {
+        state.results = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => {
+          const tA = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+          const tB = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          return tB - tA;
+        });
+        renderCounts(); renderOverview(); renderResultsAdmin();
+      }, err => toast('Results error: ' + err.message, 'error')),
+
+      db.collection('inquiries').onSnapshot(snap => {
+        state.inquiries = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => {
+          const tA = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+          const tB = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          return tB - tA;
+        });
+        renderCounts(); renderOverview(); renderInquiries();
+      }, err => toast('Inquiries error: ' + err.message, 'error')),
+
       db.collection('settings').doc('school').onSnapshot(doc => {
         state.school = doc.exists ? doc.data() : {};
         fillSchoolForm();
@@ -1769,11 +2058,16 @@
 
   // ── Render Counts & Overview ────────────────────────────────────────────
   function renderCounts() {
+    const newInq = state.inquiries.filter(i => (i.status || 'new') === 'new').length;
     $('#stat-notices').textContent = state.notices.length;
+    $('#stat-inquiries').textContent = newInq;
+    $('#stat-results').textContent = state.results.length;
     $('#stat-staff').textContent = state.staff.length;
     $('#stat-committee').textContent = state.committee.length;
     $('#stat-gallery').textContent = state.gallery.length;
     $('#nav-count-notices').textContent = state.notices.length;
+    $('#nav-count-results').textContent = state.results.length;
+    $('#nav-count-inquiries').textContent = newInq > 0 ? `${newInq} new` : state.inquiries.length;
     $('#nav-count-staff').textContent = state.staff.length;
     $('#nav-count-committee').textContent = state.committee.length;
     $('#nav-count-gallery').textContent = state.gallery.length;
@@ -1835,7 +2129,12 @@
       : { type: 'warn', title: t('No Chairperson marked in Committee', 'समितिमा अध्यक्ष तोकिएको छैन'), sub: t('Toggle Chairperson on the Adhyaksha entry.', 'अध्यक्षको नाममा Chairperson अन गर्नुहोस्।') }
     );
 
-    checks.push({ type: 'ok', title: t('Google Maps pin verified', 'Google Maps स्थान सत्यापित छ'), sub: '27.021745° N, 85.369497° E' });
+    const newInq = state.inquiries.filter(i => (i.status || 'new') === 'new').length;
+    if (newInq > 0) {
+      checks.push({ type: 'warn', title: `${newInq} ${t('unread inquiry message(s)', 'नपढिएका सोधपुछ सन्देश')}`, sub: t('Open the Inquiries tab to reply or mark resolved.', 'जवाफ दिन सोधपुछ इनबक्स खोल्नुहोस्।') });
+    }
+    const mapsLabel = s.mapCoords || DEFAULT_MAP_COORDS;
+    checks.push({ type: 'ok', title: t('Google Maps pin configured', 'Google Maps स्थान सेट छ'), sub: mapsLabel });
 
     const okCount = checks.filter(c => c.type === 'ok').length;
     $('#health-score').textContent = `${okCount}/${checks.length} OK`;
@@ -1852,8 +2151,71 @@
   }
 
   function renderAll() {
-    renderCounts(); renderOverview(); renderNotices(); renderStaff(); renderCommittee(); renderGallery();
+    renderCounts(); renderOverview(); renderNotices(); renderStaff(); renderCommittee(); renderGallery(); renderResultsAdmin(); renderInquiries();
   }
+
+  // ── B.S. Picker & Date Converter setup ──────────────────────────────────
+  function fillBsDayOptions(yearSel, monthSel, daySel, preferredDay) {
+    const y = Number(yearSel.value);
+    const m = Number(monthSel.value);
+    const max = (BS_DAYS[y] && BS_DAYS[y][m - 1]) || 30;
+    const prev = Math.min(preferredDay || Number(daySel.value) || 1, max);
+    daySel.replaceChildren(...Array.from({ length: max }, (_, i) => el('option', {
+      value: i + 1,
+      textContent: `${i + 1} (${toNeDigits(i + 1)})`,
+      selected: (i + 1) === prev
+    })));
+  }
+
+  function setupBsSelects(ySel, mSel, dSel) {
+    const todayBs = adToBs(new Date()) || { y: 2083, m: 9, d: 11 };
+    ySel.replaceChildren(...Object.keys(BS_DAYS).map(y => el('option', { value: y, textContent: `${y} (${toNeDigits(y)})`, selected: Number(y) === todayBs.y })));
+    mSel.replaceChildren(...BS_MONTHS.map(([ne, en], i) => el('option', { value: i + 1, textContent: `${ne} (${en})`, selected: (i + 1) === todayBs.m })));
+    fillBsDayOptions(ySel, mSel, dSel, todayBs.d);
+    ySel.addEventListener('change', () => fillBsDayOptions(ySel, mSel, dSel));
+    mSel.addEventListener('change', () => fillBsDayOptions(ySel, mSel, dSel));
+  }
+
+  setupBsSelects($('#bs-pick-y'), $('#bs-pick-m'), $('#bs-pick-d'));
+  $('#notice-today-bs-btn').addEventListener('click', () => {
+    $('#notice-date').value = fmtBs(adToBs(new Date()), true);
+  });
+  $('#notice-bs-toggle').addEventListener('click', () => {
+    const box = $('#notice-bs-picker');
+    const open = box.hidden;
+    box.hidden = !open;
+    $('#notice-bs-toggle').setAttribute('aria-expanded', String(open));
+  });
+  $('#bs-pick-apply').addEventListener('click', () => {
+    const bs = { y: Number($('#bs-pick-y').value), m: Number($('#bs-pick-m').value), d: Number($('#bs-pick-d').value) };
+    $('#notice-date').value = fmtBs(bs, $('#bs-pick-ne').checked);
+    $('#notice-bs-picker').hidden = true;
+    $('#notice-bs-toggle').setAttribute('aria-expanded', 'false');
+  });
+
+  // Tools tab A.D. <-> B.S. Converter
+  setupBsSelects($('#conv-bs-y'), $('#conv-bs-m'), $('#conv-bs-d'));
+  function updateConvFromAd() {
+    const val = $('#conv-ad').value;
+    if (!val) return;
+    const [y, m, d] = val.split('-').map(Number);
+    const bs = adToBs(new Date(y, m - 1, d));
+    if (!bs) { $('#conv-bs-out').value = 'Out of range (2080–2086 B.S.)'; return; }
+    $('#conv-bs-out').value = `${fmtBs(bs, true)} — ${bs.d} ${BS_MONTHS[bs.m - 1][0]} ${bs.y} (${BS_MONTHS[bs.m - 1][1]})`;
+  }
+  function updateConvFromBs() {
+    const ad = bsToAd(Number($('#conv-bs-y').value), Number($('#conv-bs-m').value), Number($('#conv-bs-d').value));
+    $('#conv-ad-out').textContent = ad.toISOString().slice(0, 10);
+  }
+  $('#conv-ad').value = new Date().toISOString().slice(0, 10);
+  updateConvFromAd();
+  updateConvFromBs();
+  $('#conv-ad').addEventListener('change', updateConvFromAd);
+  ['#conv-bs-y', '#conv-bs-m', '#conv-bs-d'].forEach(s => $(s).addEventListener('change', updateConvFromBs));
+  $('#conv-copy-bs').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#conv-bs-out').value); toast(t('Nepali date copied.', 'नेपाली मिति कपी गरियो।')); }
+    catch (e) { toast($('#conv-bs-out').value); }
+  });
 
   // ── NOTICES ─────────────────────────────────────────────────────────────
   function updateNoticeTitleCount() {
@@ -2508,8 +2870,37 @@
     }
     const bg = safeUrl(d.bgUrl);
     if (bg && !$('#school-bg').files.length) $('#school-bg-preview').src = bg;
+
+    // Google Maps editor fields (default to verified real school pin)
+    const mapsUrl = d.mapsUrl || DEFAULT_MAPS_URL;
+    if (document.activeElement !== $('#school-maps-url')) $('#school-maps-url').value = mapsUrl;
+    $('#map-open-preview').href = safeUrl(mapsUrl) || DEFAULT_MAPS_URL;
+    if (document.activeElement !== $('#school-map-coords')) $('#school-map-coords').value = d.mapCoords || DEFAULT_MAP_COORDS;
+    if (document.activeElement !== $('#school-map-coords-dms')) $('#school-map-coords-dms').value = d.mapCoordsDms || DEFAULT_MAP_DMS;
+    if (document.activeElement !== $('#school-map-embed-url')) $('#school-map-embed-url').value = d.mapEmbedUrl || DEFAULT_MAP_EMBED;
+
     renderHeroSlidesAdmin();
   }
+
+  function extractEmbedSrc(raw) {
+    const val = String(raw || '').trim();
+    if (!val) return '';
+    const m = val.match(/src=["']([^"']+)["']/i);
+    return m ? m[1].trim() : val;
+  }
+
+  $('#school-maps-url').addEventListener('input', () => {
+    const u = safeUrl($('#school-maps-url').value);
+    if (u) $('#map-open-preview').href = u;
+  });
+  $('#map-reset-default-btn').addEventListener('click', () => {
+    $('#school-maps-url').value = DEFAULT_MAPS_URL;
+    $('#school-map-coords').value = DEFAULT_MAP_COORDS;
+    $('#school-map-coords-dms').value = DEFAULT_MAP_DMS;
+    $('#school-map-embed-url').value = DEFAULT_MAP_EMBED;
+    $('#map-open-preview').href = DEFAULT_MAPS_URL;
+    toast(t('Verified defaults loaded — click Save School Info to apply.', 'सत्यापित मान राखियो — लागू गर्न Save थिच्नुहोस्।'));
+  });
 
   function renderHeroSlidesAdmin() {
     const slides = Array.isArray(state.school.heroSlides) ? state.school.heroSlides : [];
@@ -2582,6 +2973,21 @@
     ['name', 'tagline', 'ticker', 'ticker2', 'address', 'province', 'phone', 'estd', 'email1', 'email2', 'facebook1', 'facebook2', 'about'].forEach(f => {
       data[f] = $('#school-' + f).value.trim();
     });
+    const mUrl = $('#school-maps-url').value.trim();
+    const mCoords = $('#school-map-coords').value.trim();
+    const mDms = $('#school-map-coords-dms').value.trim();
+    const mEmbed = extractEmbedSrc($('#school-map-embed-url').value);
+    if (mUrl) data.mapsUrl = mUrl;
+    if (mCoords) data.mapCoords = mCoords;
+    if (mDms) data.mapCoordsDms = mDms;
+    if (mEmbed) {
+      if (!/^https:\/\/(www\.google\.com\/maps\/embed|maps\.google\.com\/maps)/i.test(mEmbed)) {
+        toast(t('Embed URL must be a Google Maps embed link.', 'Embed URL Google Maps बाट हुनुपर्छ।'), 'error');
+        return;
+      }
+      data.mapEmbedUrl = mEmbed;
+      $('#school-map-embed-url').value = mEmbed;
+    }
     const getVal = id => $('#' + id).value.trim();
     const pairs = [
       ['statStudents', 'school-stat-students'], ['statStudentsSuffix', 'school-stat-students-suffix'], ['statStudentsLabel', 'school-stat-students-label'],
@@ -2658,6 +3064,209 @@
     btn.disabled = false; btn.textContent = t('Save Principal Info', 'परिवर्तन सुरक्षित गर्नुहोस्');
   });
 
+  // ── RESULTS & EXAM SHEETS ───────────────────────────────────────────────
+  $('#result-today-bs-btn').addEventListener('click', () => {
+    $('#result-date').value = fmtBs(adToBs(new Date()), true);
+  });
+  $('#result-admin-search').addEventListener('input', e => { state.resultSearch = e.target.value.toLowerCase(); renderResultsAdmin(); });
+
+  function resetResultForm() {
+    state.editingResultId = null;
+    ['result-title', 'result-date', 'result-file', 'result-url', 'result-notes'].forEach(id => { $('#' + id).value = ''; });
+    $('#result-class').value = 'All Classes';
+    $('#result-exam').value = 'First Terminal';
+    $('#result-year').value = '2083';
+    $('#result-form-title').textContent = t('+ Add Result Sheet', '+ नयाँ नतिजा पत्र थप्नुहोस्');
+    $('#result-save-btn').textContent = t('+ Publish Result Sheet', '+ नतिजा प्रकाशन गर्नुहोस्');
+    $('#result-cancel-btn').hidden = true;
+    setProgress('result-progress', 0);
+  }
+  $('#result-cancel-btn').addEventListener('click', resetResultForm);
+
+  function startEditResult(r) {
+    state.editingResultId = r.id;
+    $('#result-title').value = r.title || '';
+    $('#result-class').value = r.classLevel || 'All Classes';
+    $('#result-exam').value = r.examType || 'First Terminal';
+    $('#result-year').value = r.year || '2083';
+    $('#result-date').value = r.publishedDate || '';
+    $('#result-url').value = r.fileUrl || '';
+    $('#result-notes').value = r.notes || '';
+    $('#result-form-title').textContent = t('Edit Result Sheet', 'नतिजा सम्पादन');
+    $('#result-save-btn').textContent = t('Save Changes', 'परिवर्तन सुरक्षित गर्नुहोस्');
+    $('#result-cancel-btn').hidden = false;
+    $('#result-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('#result-save-btn').addEventListener('click', async () => {
+    const title = $('#result-title').value.trim();
+    const classLevel = $('#result-class').value;
+    const examType = $('#result-exam').value;
+    const year = $('#result-year').value.trim() || '2083';
+    const publishedDate = $('#result-date').value.trim();
+    const notes = $('#result-notes').value.trim();
+    const directUrl = safeUrl($('#result-url').value.trim());
+    const file = $('#result-file').files[0];
+    if (!title) { toast(t('Result title is required.', 'नतिजाको शीर्षक अनिवार्य छ।'), 'error'); return; }
+    if (!file && !directUrl && !state.editingResultId) { toast(t('Upload a PDF/image or paste a valid URL.', 'PDF/तस्बिर अपलोड वा लिंक राख्नुहोस्।'), 'error'); return; }
+
+    const btn = $('#result-save-btn');
+    btn.disabled = true; btn.textContent = t('Saving...', 'सुरक्षित हुँदैछ...');
+    try {
+      let fileUrl = directUrl;
+      if (file) fileUrl = await uploadFile(file, 'results', 'result-progress');
+      if (state.editingResultId) {
+        const updates = { title, classLevel, examType, year, publishedDate, notes };
+        if (fileUrl) updates.fileUrl = fileUrl;
+        await db.collection('results').doc(state.editingResultId).update(updates);
+        toast(t('Result sheet updated!', 'नतिजा अद्यावधिक गरियो!'));
+      } else {
+        await db.collection('results').add({
+          title, classLevel, examType, year, publishedDate, notes, fileUrl,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        toast(t('Result sheet published!', 'नतिजा प्रकाशन गरियो!'));
+      }
+      resetResultForm();
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+    btn.disabled = false;
+    btn.textContent = state.editingResultId ? t('Save Changes', 'परिवर्तन सुरक्षित गर्नुहोस्') : t('+ Publish Result Sheet', '+ नतिजा प्रकाशन गर्नुहोस्');
+  });
+
+  async function deleteResult(r) {
+    if (!confirm(t('Delete this result sheet?', 'यो नतिजा पत्र हटाउने हो?'))) return;
+    try {
+      await db.collection('results').doc(r.id).delete();
+      await deleteStorageFile(r.fileUrl);
+      if (state.editingResultId === r.id) resetResultForm();
+      toast(t('Result sheet deleted.', 'नतिजा हटाइयो।'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  }
+
+  function renderResultsAdmin() {
+    $('#result-admin-filters').replaceChildren(...RESULT_CLASSES.map(c => el('button', {
+      type: 'button',
+      className: 'filter-tab' + (state.resultFilter === c ? ' active' : ''),
+      textContent: c,
+      onClick: () => { state.resultFilter = c; renderResultsAdmin(); }
+    })));
+    const list = state.results.filter(r => {
+      if (state.resultFilter !== 'All Classes' && (r.classLevel || 'All Classes') !== state.resultFilter) return false;
+      if (state.resultSearch) {
+        const hay = `${r.title || ''} ${r.classLevel || ''} ${r.examType || ''} ${r.year || ''} ${r.notes || ''}`.toLowerCase();
+        if (!hay.includes(state.resultSearch)) return false;
+      }
+      return true;
+    });
+    const box = $('#results-admin-list');
+    if (!list.length) {
+      box.replaceChildren(el('div', { className: 'empty', textContent: t('No result sheets published yet.', 'अहिलेसम्म नतिजा पत्र राखिएको छैन।') }));
+      return;
+    }
+    box.replaceChildren(...list.map(r => {
+      const u = safeUrl(r.fileUrl);
+      return el('div', { className: 'item-card' }, [
+        el('div', { className: 'item-avatar', style: 'border-radius:6px;' }, [svgIcon('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z')]),
+        el('div', { className: 'item-info' }, [
+          el('h4', {}, [
+            el('span', { textContent: r.title || '' }),
+            el('span', { className: 'badge badge-blue', textContent: r.classLevel || 'All Classes' }),
+            r.year ? el('span', { className: 'badge badge-mist', textContent: r.year }) : document.createTextNode('')
+          ]),
+          el('p', { textContent: [r.examType, r.publishedDate, r.notes].filter(Boolean).join(' · ') })
+        ]),
+        el('div', { className: 'item-actions' }, [
+          u ? el('a', { className: 'btn btn-yellow btn-xs', href: u, target: '_blank', rel: 'noopener noreferrer', textContent: t('Open ↗', 'खोल्नु ↗') }) : document.createTextNode(''),
+          el('button', { type: 'button', className: 'btn btn-outline btn-xs', textContent: t('Edit', 'सम्पादन'), onClick: () => startEditResult(r) }),
+          el('button', { type: 'button', className: 'btn btn-danger btn-xs', textContent: t('Delete', 'हटाउनु'), onClick: () => deleteResult(r) })
+        ])
+      ]);
+    }));
+  }
+
+  // ── INQUIRIES INBOX ─────────────────────────────────────────────────────
+  $('#inquiry-search').addEventListener('input', e => { state.inquirySearch = e.target.value.toLowerCase(); renderInquiries(); });
+
+  async function setInquiryStatus(inq, status) {
+    try {
+      await db.collection('inquiries').doc(inq.id).update({ status });
+      toast(t('Status updated.', 'स्थिति अद्यावधिक गरियो।'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  }
+
+  async function deleteInquiry(inq) {
+    if (!confirm(t('Delete this inquiry permanently?', 'यो सोधपुछ स्थायी रूपमा हटाउने हो?'))) return;
+    try {
+      await db.collection('inquiries').doc(inq.id).delete();
+      toast(t('Inquiry deleted.', 'सोधपुछ हटाइयो।'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  }
+
+  function renderInquiries() {
+    const tabs = [['all', t('All', 'सबै')], ['new', t('New', 'नयाँ')], ['replied', t('Replied', 'जवाफ दिइयो')], ['archived', t('Archived', 'संग्रहित')]];
+    $('#inquiry-filters').replaceChildren(...tabs.map(([k, lbl]) => {
+      const cnt = k === 'all' ? state.inquiries.length : state.inquiries.filter(i => (i.status || 'new') === k).length;
+      return el('button', {
+        type: 'button',
+        className: 'filter-tab' + (state.inquiryFilter === k ? ' active' : ''),
+        textContent: `${lbl} (${cnt})`,
+        onClick: () => { state.inquiryFilter = k; renderInquiries(); }
+      });
+    }));
+
+    const list = state.inquiries.filter(i => {
+      const st = i.status || 'new';
+      if (state.inquiryFilter !== 'all' && st !== state.inquiryFilter) return false;
+      if (state.inquirySearch) {
+        const hay = `${i.name || ''} ${i.contact || ''} ${i.subject || ''} ${i.message || ''}`.toLowerCase();
+        if (!hay.includes(state.inquirySearch)) return false;
+      }
+      return true;
+    });
+
+    const box = $('#inquiries-list');
+    if (!list.length) {
+      box.replaceChildren(el('div', { className: 'empty', textContent: t('No inquiries in this view yet.', 'अहिलेसम्म सोधपुछ आएको छैन।') }));
+      return;
+    }
+
+    box.replaceChildren(...list.map(inq => {
+      const st = inq.status || 'new';
+      const contact = String(inq.contact || '').trim();
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+      const isPhone = contact.replace(/\D/g, '').length >= 7 && !isEmail;
+      const dt = inq.createdAt && inq.createdAt.toDate ? inq.createdAt.toDate().toISOString().slice(0, 16).replace('T', ' ') : '';
+      return el('article', { className: 'card', style: st === 'new' ? 'border-left:4px solid var(--rose);margin-bottom:10px;padding:14px 16px;' : 'margin-bottom:10px;padding:14px 16px;' }, [
+        el('div', { className: 'card-head', style: 'margin-bottom:6px;' }, [
+          el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;' }, [
+            el('strong', { textContent: inq.name || 'Visitor', style: 'color:var(--blue-deep);font-size:15.5px;' }),
+            el('span', { className: 'badge ' + (st === 'new' ? 'badge-rose' : st === 'replied' ? 'badge-ok' : 'badge-mist'), textContent: st }),
+            el('span', { className: 'badge badge-blue', textContent: inq.subject || 'General' })
+          ]),
+          el('span', { className: 'small muted tabular', textContent: dt })
+        ]),
+        el('p', { className: 'small', style: 'color:var(--ink);white-space:pre-line;margin-bottom:8px;', textContent: inq.message || '' }),
+        el('p', { className: 'small muted', style: 'margin-bottom:10px;', textContent: `${t('Contact', 'सम्पर्क')}: ${contact || '–'}` }),
+        el('div', { className: 'btn-row' }, [
+          isEmail ? el('a', { className: 'btn btn-primary btn-xs', href: `mailto:${encodeURIComponent(contact)}?subject=${encodeURIComponent('Re: ' + (inq.subject || 'Inquiry') + ' — Shree Nepal Secondary School')}`, textContent: t('Reply Email ↗', 'इमेल जवाफ ↗') }) : document.createTextNode(''),
+          isPhone ? el('a', { className: 'btn btn-yellow btn-xs', href: `tel:${contact.replace(/[^+\d]/g, '')}`, textContent: t('Call', 'फोन') }) : document.createTextNode(''),
+          st !== 'replied' ? el('button', { type: 'button', className: 'btn btn-outline btn-xs', textContent: t('Mark Replied', 'जवाफ दिइयो'), onClick: () => setInquiryStatus(inq, 'replied') }) : document.createTextNode(''),
+          st !== 'archived' ? el('button', { type: 'button', className: 'btn btn-outline btn-xs', textContent: t('Archive', 'संग्रह'), onClick: () => setInquiryStatus(inq, 'archived') }) : el('button', { type: 'button', className: 'btn btn-outline btn-xs', textContent: t('Reopen', 'पुनः खोल्नु'), onClick: () => setInquiryStatus(inq, 'new') }),
+          el('button', { type: 'button', className: 'btn btn-danger btn-xs', textContent: t('Delete', 'हटाउनु'), onClick: () => deleteInquiry(inq) })
+        ])
+      ]);
+    }));
+  }
+
+  // ── HAJIRI NEPAL LAUNCHERS ──────────────────────────────────────────────
+  $('#hajiri-popup-btn').addEventListener('click', () => {
+    window.open('https://hajirinepal.vercel.app', 'HajiriNepal', 'width=1100,height=760,noopener,noreferrer');
+  });
+  $('#hajiri-copy-btn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('https://nepalssb.edu.np/hajiri'); toast(t('Copied https://nepalssb.edu.np/hajiri', 'लिंक कपी गरियो।')); }
+    catch (e) { toast('https://nepalssb.edu.np/hajiri'); }
+  });
+
   // ── BACKUP & CSV EXPORTS ────────────────────────────────────────────────
   function downloadBlob(content, filename, mime) {
     const blob = new Blob([content], { type: mime });
@@ -2682,12 +3291,22 @@
       school: state.school,
       principal: state.principal,
       notices: state.notices,
+      results: state.results,
+      inquiries: state.inquiries,
       staff: state.staff,
       committee: state.committee,
       gallery: state.gallery
     };
     downloadBlob(JSON.stringify(payload, null, 2), `snss-backup-${stamp()}.json`, 'application/json;charset=utf-8');
     toast(t('Full JSON backup downloaded.', 'पूर्ण ब्याकअप डाउनलोड भयो।'));
+  });
+  $('#export-results-csv').addEventListener('click', () => {
+    downloadBlob(toCsv(state.results, ['id', 'year', 'classLevel', 'examType', 'title', 'publishedDate', 'notes', 'fileUrl']), `snss-results-${stamp()}.csv`, 'text/csv;charset=utf-8');
+    toast(t('Results CSV downloaded.', 'नतिजा CSV डाउनलोड भयो।'));
+  });
+  $('#export-inquiries-csv').addEventListener('click', () => {
+    downloadBlob(toCsv(state.inquiries, ['id', 'status', 'subject', 'name', 'contact', 'message']), `snss-inquiries-${stamp()}.csv`, 'text/csv;charset=utf-8');
+    toast(t('Inquiries CSV downloaded.', 'सोधपुछ CSV डाउनलोड भयो।'));
   });
   $('#export-notices-csv').addEventListener('click', () => {
     downloadBlob(toCsv(state.notices, ['id', 'date', 'category', 'title', 'description', 'important', 'isSplash', 'imageUrl']), `snss-notices-${stamp()}.csv`, 'text/csv;charset=utf-8');

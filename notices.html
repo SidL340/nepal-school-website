@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=3">
+  <link rel="stylesheet" href="site.css?v=4">
 </head>
 <body data-title-ne="सूचना पाटी | श्री नेपाल माध्यमिक विद्यालय" data-title-en="Notices | Shree Nepal Secondary School">
   <a class="skip-link" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
@@ -40,6 +40,17 @@
       <div id="notices-list" class="notice-ledger"></div>
       <p id="notices-status" class="notice-note" hidden></p>
     </div></section>
+
+    <section class="band band-mist" id="results" hidden><div class="wrap">
+      <p class="eyebrow" data-en="Exam results & sheets">परीक्षाफल तथा नतिजा</p>
+      <h2 style="margin-bottom:6px;" data-en="Result sheets (PDF / Image)">नतिजा तथा परीक्षाफल पत्रहरू</h2>
+      <p class="muted" style="margin-bottom:14px;" data-en="Search by class, exam, year, or keyword to open official result sheets.">कक्षा, परीक्षा वा वर्षअनुसार खोजी गरेर आधिकारिक नतिजा पत्र हेर्नुहोस् वा डाउनलोड गर्नुहोस्।</p>
+      <div class="btn-row" style="margin-bottom:14px;">
+        <input id="result-search" type="search" placeholder="कक्षा, परीक्षा वा वर्ष खोज्नुहोस्..." data-en-placeholder="Search class, exam, or year..." style="flex:1;min-width:200px;max-width:360px;min-height:40px;padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:var(--white);color:var(--ink);">
+        <select id="result-class-filter" aria-label="कक्षा छान्नुहोस्" data-en-label="Filter by class" style="min-height:40px;padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:var(--white);color:var(--ink);"></select>
+      </div>
+      <div id="results-list" class="notice-ledger"></div>
+    </div></section>
   </main>
 
   <footer class="site-footer"><div class="footer-grid">
@@ -57,6 +68,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script src="site.js?v=3"></script>
+  <script src="site.js?v=4"></script>
 </body>
 </html>
