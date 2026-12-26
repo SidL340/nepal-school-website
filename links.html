@@ -1,33 +1,84 @@
 <!DOCTYPE html>
 <html lang="ne">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>शैक्षिक पोर्टल | श्री नेपाल माध्यमिक विद्यालय (Education portals | Shree Nepal Secondary School)</title>
-<meta name="description" content="Shree Nepal Secondary School, Bishrampur, Brindaban-2, Rautahat. ECD to Class 12, NEB affiliated.">
-<meta name="theme-color" content="#14213d">
-<link rel="icon" type="image/svg+xml" href="images/logo.svg">
-<link rel="stylesheet" href="site.css?v=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>शैक्षिक पोर्टल | श्री नेपाल माध्यमिक विद्यालय</title>
+  <meta name="description" content="NEB, SEE नतिजा, पाठ्यक्रम विकास केन्द्र (CDC), सिकाइ चौतारी र शिक्षा मन्त्रालयका आधिकारिक पोर्टलहरू।">
+  <meta name="theme-color" content="#143a7a">
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=2">
 </head>
-<body>
-<a class="skip" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
-<header>
-<a class="brand" href="/"><img src="images/logo.svg" alt=""><span class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span></a>
-<nav><a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></nav>
-<div class="tools"><button id="lang" type="button">English</button><button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button></div>
-</header>
-<main id="main">
-<div class="title"><h1  data-en="Education portals">शैक्षिक पोर्टल</h1></div><section class="linklist"><a href="https://neb.ntc.net.np/" target="_blank" rel="noopener" data-en="Class 12 results (NEB)">कक्षा १२ नतिजा (NEB)</a><a href="https://see.ntc.net.np/" target="_blank" rel="noopener" data-en="SEE results">एस.ई.ई. नतिजा</a><a href="https://moecdc.gov.np/" target="_blank" rel="noopener" data-en="Curriculum Development Centre">पाठ्यक्रम विकास केन्द्र</a><a href="https://learning.cehrd.gov.np/" target="_blank" rel="noopener" data-en="Sikai Chautari e-learning">सिकाइ चौतारी</a><a href="https://moest.gov.np/" target="_blank" rel="noopener" data-en="Ministry of Education">शिक्षा मन्त्रालय</a></section>
-</main>
-<footer>
-<div class="split">
-<div><h3 class="school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3><p  data-en="Bishrampur, Brindaban-2, Rautahat">विश्रामपुर, वृन्दावन-२, रौतहट</p><p><a class="email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p><a class="phone " href="#" hidden><b  data-en="Call">फोन गर्नुहोस्</b> <span></span></a></p></div>
-<div><p  data-en="Useful links">उपयोगी लिंक</p><p><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></p><p><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></p><p><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान ल्याब</a></p></div>
-</div>
-<small>© Shree Nepal Secondary School</small>
-</footer>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="site.js?v=1"></script>
+<body data-title-ne="शैक्षिक पोर्टल | श्री नेपाल माध्यमिक विद्यालय" data-title-en="Education Links | Shree Nepal Secondary School">
+  <a class="skip-link" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
+  <div class="utility-bar"><div class="utility-inner"><span data-en="Bishrampur, Brindaban Municipality-2, Rautahat · Estd. 2007 B.S. · Community School">विश्रामपुर, वृन्दावन नगरपालिका-२, रौतहट · स्थापना २००७ वि.सं. · सामुदायिक विद्यालय</span><div class="utility-meta"><a class="dyn-email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a><a class="dyn-phone" href="#" hidden><span class="phone-text"></span></a></div></div></div>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="/"><img src="images/logo.svg" width="42" height="42" alt="" data-brand-logo><span class="brand-text"><span class="brand-name dyn-school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</span><span class="brand-loc" data-en="Brindaban-2, Rautahat">वृन्दावन-२, रौतहट</span></span></a>
+    <nav class="site-nav" id="site-nav" aria-label="मुख्य नेभिगेसन" data-en-label="Primary navigation">
+      <a href="/" data-en="Home">गृहपृष्ठ</a><a href="/about" data-en="About">हाम्रो बारेमा</a><a href="/academics" data-en="Academics">पढाइ</a><a href="/notices" data-en="Notices">सूचना</a><a href="/faculty" data-en="Staff">शिक्षक</a><a href="/committee" data-en="Committee">समिति</a><a href="/gallery" data-en="Gallery">तस्बिर</a><a href="/contact" data-en="Contact">सम्पर्क</a>
+      <a href="/sciencelab" class="nav-lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span data-en="3D Lab">३D ल्याब</span></a>
+    </nav>
+    <div class="header-tools">
+      <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language to English"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span class="lang-label">English</span></button>
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="मेनु खोल्नुहोस्" data-en-label="Open menu" aria-expanded="false" aria-controls="site-nav"><svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div></header>
+
+  <main id="main">
+    <section class="page-head"><div class="wrap">
+      <p class="eyebrow eyebrow-light" data-en="Official portals">आधिकारिक पोर्टल</p>
+      <h1 data-en="Education links and exam results">शैक्षिक पोर्टल र नतिजा</h1>
+      <p data-en="Direct links to official Nepal education, curriculum and examination portals.">नेपाल सरकारका शिक्षा, पाठ्यक्रम र परीक्षा नतिजाका आधिकारिक लिंकहरू।</p>
+    </div></section>
+
+    <section class="band band-white"><div class="wrap">
+      <div class="portal-list">
+        <a class="portal-row" href="https://neb.ntc.net.np/" target="_blank" rel="noopener noreferrer">
+          <div><strong data-en="NEB Class 11 & 12 Results">कक्षा ११ र १२ नतिजा (NEB)</strong><span data-en="National Examination Board result portal">राष्ट्रिय परीक्षा बोर्डको आधिकारिक नतिजा पोर्टल</span></div>
+          <span class="portal-host">neb.ntc.net.np ↗</span>
+        </a>
+        <a class="portal-row" href="https://see.ntc.net.np/" target="_blank" rel="noopener noreferrer">
+          <div><strong data-en="SEE Results (Grade 10)">एस.ई.ई. नतिजा (कक्षा १०)</strong><span data-en="Secondary Education Examination official portal">माध्यमिक शिक्षा परीक्षाको आधिकारिक नतिजा पोर्टल</span></div>
+          <span class="portal-host">see.ntc.net.np ↗</span>
+        </a>
+        <a class="portal-row" href="https://moecdc.gov.np/" target="_blank" rel="noopener noreferrer">
+          <div><strong data-en="Curriculum Development Centre (CDC)">पाठ्यक्रम विकास केन्द्र (CDC)</strong><span data-en="Official textbooks, syllabi and guidelines">पाठ्यपुस्तक, पाठ्यक्रम र निर्देशन सामग्री</span></div>
+          <span class="portal-host">moecdc.gov.np ↗</span>
+        </a>
+        <a class="portal-row" href="https://learning.cehrd.gov.np/" target="_blank" rel="noopener noreferrer">
+          <div><strong data-en="Sikai Chautari (CEHRD)">सिकाइ चौतारी</strong><span data-en="Government e-learning portal for Nepali students">विद्यार्थीका लागि सरकारी ई-लर्निङ पोर्टल</span></div>
+          <span class="portal-host">learning.cehrd.gov.np ↗</span>
+        </a>
+        <a class="portal-row" href="https://pustakalaya.org/en/" target="_blank" rel="noopener noreferrer">
+          <div><strong data-en="E-Pustakalaya Digital Library">ई-पुस्तकालय डिजिटल पुस्तकालय</strong><span data-en="Free Nepali e-books, textbooks and audio books">निःशुल्क नेपाली ई-पुस्तक र अडियो सामग्री</span></div>
+          <span class="portal-host">pustakalaya.org ↗</span>
+        </a>
+        <a class="portal-row" href="https://moest.gov.np/" target="_blank" rel="noopener noreferrer">
+          <div><strong data-en="Ministry of Education (MoEST)">शिक्षा, विज्ञान तथा प्रविधि मन्त्रालय</strong><span data-en="Government of Nepal official education portal">नेपाल सरकार शिक्षा मन्त्रालयको आधिकारिक वेबसाइट</span></div>
+          <span class="portal-host">moest.gov.np ↗</span>
+        </a>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-grid">
+    <div><div class="footer-brand"><img src="images/logo.svg" width="42" height="42" alt="" data-brand-logo><h3 class="dyn-school-name" data-en="Shree Nepal Secondary School">श्री नेपाल माध्यमिक विद्यालय</h3></div><p class="small" style="color:#dce5f5;" data-en="Bishrampur, Brindaban Municipality-2, Rautahat, Madhesh Province, Nepal">विश्रामपुर, वृन्दावन नगरपालिका-२, रौतहट, मधेश प्रदेश, नेपाल</p><p class="small" style="margin-top:8px;"><a class="dyn-email" href="mailto:nepalsecondaryschool.bdn@gmail.com">nepalsecondaryschool.bdn@gmail.com</a></p><p class="small" style="margin-top:4px;"><a class="dyn-phone" href="#" hidden><span data-en="Call:">फोन:</span> <span class="phone-text"></span></a></p></div>
+    <div><h4 data-en="Pages">पृष्ठहरू</h4><ul class="footer-list"><li><a href="/about" data-en="About">हाम्रो बारेमा</a></li><li><a href="/academics" data-en="Academics">पढाइ</a></li><li><a href="/notices" data-en="Notices">सूचना पाटी</a></li><li><a href="/faculty" data-en="Staff">शिक्षक तथा कर्मचारी</a></li><li><a href="/committee" data-en="Committee">व्यवस्थापन समिति</a></li><li><a href="/gallery" data-en="Gallery">तस्बिर संग्रह</a></li></ul></div>
+    <div><h4 data-en="Learning & portals">सिकाइ र पोर्टल</h4><ul class="footer-list"><li><a href="/sciencelab" data-en="3D Science Lab">थ्रीडी विज्ञान प्रयोगशाला</a></li><li><a href="/epustakalaya" data-en="E-Library">ई-पुस्तकालय</a></li><li><a href="/links" data-en="Education portals">शैक्षिक पोर्टल</a></li><li><a href="/contact" data-en="Contact & directions">सम्पर्क र नक्सा</a></li></ul></div>
+  </div><div class="footer-bottom"><span data-en="© Shree Nepal Secondary School · nepalssb.edu.np">© श्री नेपाल माध्यमिक विद्यालय · nepalssb.edu.np</span><span data-en="Estd. 2007 B.S. · NEB Affiliated">स्था. २००७ वि.सं. · NEB संलग्न</span></div></footer>
+
+  <nav class="mobile-dock" aria-label="मोबाइल छिटो मेनु" data-en-label="Mobile quick actions">
+    <a href="/notices"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg><span data-en="Notices">सूचना</span></a>
+    <a href="/contact"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg><span data-en="Admission">भर्ना</span></a>
+    <a href="/contact#map"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-en="Map">नक्सा</span></a>
+    <a href="/sciencelab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span data-en="3D Lab">३D ल्याब</span></a>
+  </nav>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="site.js?v=2"></script>
 </body>
 </html>
