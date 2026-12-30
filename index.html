@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="site.css?v=5">
+  <script src="cms-theme.js?v=1"></script>
 </head>
 <body data-title-ne="गृहपृष्ठ | श्री नेपाल माध्यमिक विद्यालय" data-title-en="Home | Shree Nepal Secondary School">
   <a class="skip-link" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
@@ -63,7 +64,7 @@
 
   <div class="announce-bar" id="announce-bar" role="region" aria-label="ताजा सूचनाहरू" data-en-label="Announcements" hidden>
     <div class="announce-inner">
-      <span class="announce-badge" data-en="Notice">
+      <span class="announce-badge">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
         <span data-en="Notice">सूचना</span>
       </span>
@@ -190,8 +191,25 @@
       </div>
     </section>
 
+    <!-- Dynamic CMS Events & Festival Announcements -->
+    <section class="band band-paper" id="home-events-section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" data-en="Events & highlights">कार्यक्रम र विशेष सूचना</p>
+            <h2 data-en="Upcoming events & school programs">आगामी कार्यक्रम र उत्सवहरू</h2>
+          </div>
+          <a class="inline-link" href="/notices#events">
+            <span data-en="View all events">सबै कार्यक्रम हेर्नुहोस्</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div id="home-events-grid" class="events-grid"></div>
+      </div>
+    </section>
+
     <!-- Asymmetric Academics Showcase -->
-    <section class="band band-mist">
+    <section class="band band-mist" data-cms-section="academics">
       <div class="wrap">
         <p class="eyebrow" data-en="Academics & streams">पढाइ तथा संकायहरू</p>
         <h2 data-en="From ECD to Class 12 (+2)">बाल विकासदेखि कक्षा १२ (+२) सम्म</h2>
@@ -267,7 +285,7 @@
     </section>
 
     <!-- School Building & Principal Leadership Split (No invented quote) -->
-    <section class="band band-white">
+    <section class="band band-white" data-cms-section="principalCard">
       <div class="wrap split-2">
         <figure class="building-frame">
           <img src="images/web/building.jpg" width="1217" height="403" loading="lazy" decoding="async"
@@ -301,7 +319,7 @@
     </section>
 
     <!-- Dark Signboard-Blue Campus & Digital Learning Spread -->
-    <section class="band band-blue">
+    <section class="band band-blue" data-cms-section="campusShowcase">
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -372,8 +390,11 @@
       </div>
     </section>
 
+    <!-- Custom CMS-Managed Sections Container -->
+    <div id="cms-custom-sections"></div>
+
     <!-- Fast Contact & Directions Callout (No eager map iframe on slow mobile!) -->
-    <section class="band band-paper">
+    <section class="band band-paper" data-cms-section="contactMap">
       <div class="wrap split-2">
         <div>
           <p class="eyebrow" data-en="Visit & contact">भेटघाट र सम्पर्क</p>
@@ -462,6 +483,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script src="site.js?v=4"></script>
+  <script src="site.js?v=5"></script>
 </body>
 </html>

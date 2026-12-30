@@ -108,7 +108,10 @@
   const state = {
     school: null,
     principal: null,
+    theme: null,
     notices: null,
+    events: null,
+    customSections: null,
     staff: null,
     committee: null,
     gallery: null,
@@ -118,6 +121,180 @@
   let photoCat = 'All';
   let resultClass = 'All';
   let resultSearch = '';
+  let splashShown = false;
+  let countdownTimer = null;
+
+  const EVENT_STYLES = {
+    classic:   { ne: 'आधिकारिक सूचना', en: 'Official Notice' },
+    festival:  { ne: 'चाडपर्व शुभकामना', en: 'Festival Greeting' },
+    admission: { ne: 'भर्ना खुला', en: 'Admission Open' },
+    exam:      { ne: 'परीक्षा सूचना', en: 'Exam Alert' },
+    holiday:   { ne: 'बिदा सूचना', en: 'Holiday Notice' },
+    result:    { ne: 'नतिजा प्रकाशित', en: 'Result Published' },
+    sports:    { ne: 'खेलकुद / सांस्कृतिक', en: 'Sports & Culture' },
+    award:     { ne: 'सम्मान / उपलब्धि', en: 'Award & Honour' },
+    poster:    { ne: 'पोस्टर / ब्यानर', en: 'Poster Announcement' },
+    countdown: { ne: 'काउन्टडाउन कार्यक्रम', en: 'Countdown Event' },
+    urgent:    { ne: 'अत्यन्त जरुरी', en: 'Urgent Alert' },
+    minimal:   { ne: 'विशेष जानकारी', en: 'Announcement' }
+  };
+  const validStyle = s => (EVENT_STYLES[s] ? s : 'classic');
+  const styleLabel = s => {
+    const meta = EVENT_STYLES[validStyle(s)];
+    return lang === 'ne' ? meta.ne : meta.en;
+  };
+  const isNotExpired = item => {
+    if (!item || !item.endDate) return true;
+    const end = Date.parse(item.endDate + (String(item.endDate).length <= 10 ? 'T23:59:59+05:45' : ''));
+    return Number.isNaN(end) || end >= Date.now();
+  };
+
+  function makeCountdownBoxes(targetIso) {
+    const wrap = el('div', { className: 'splash-countdown', 'data-countdown-to': targetIso });
+    const units = [
+      ['d', t('दिन', 'Days')],
+      ['h', t('घण्टा', 'Hrs')],
+      ['m', t('मिनेट', 'Min')],
+      ['s', t('सेकेन्ड', 'Sec')]
+    ];
+    units.forEach(([k, lbl]) => {
+      wrap.append(el('div', { className: 'splash-cd-box' }, [
+        el('strong', { 'data-cd-unit': k, textContent: '00' }),
+        el('span', { textContent: lbl })
+      ]));
+    });
+    return wrap;
+  }
+
+  function tickCountdowns() {
+    const nodes = $$('[data-countdown-to]');
+    if (!nodes.length) {
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      return;
+    }
+    nodes.forEach(node => {
+      const raw = node.dataset.countdownTo || '';
+      const target = Date.parse(raw + (raw.length <= 10 ? 'T09:00:00+05:45' : ''));
+      if (Number.isNaN(target)) return;
+      const diff = Math.max(0, target - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const map = { d, h, m, s };
+      for (const [k, val] of Object.entries(map)) {
+        const elU = node.querySelector(`[data-cd-unit="${k}"]`);
+        if (elU) elU.textContent = num(String(val).padStart(2, '0'));
+      }
+    });
+  }
+
+  function ensureCountdownTimer() {
+    tickCountdowns();
+    if (!countdownTimer && $$('[data-countdown-to]').length) {
+      countdownTimer = setInterval(tickCountdowns, 1000);
+    }
+  }
+
+  // ── Compact Centered Splash Card (never blacks out entire page!) ──────────
+  function openSplash(item, isEvent = false) {
+    if (!item || !isNotExpired(item)) return;
+    if (state.theme && state.theme.splashEnabled === false) return;
+    const existing = $('#snss-splash-overlay');
+    if (existing) existing.remove();
+
+    const style = validStyle(item.style || (state.theme && state.theme.splashDefaultStyle) || 'classic');
+    const url = safeUrl(item.imageUrl);
+    const isPdf = /\.pdf(\?|$)/i.test(url);
+    const titleRaw = (lang === 'en' && item.titleEn) ? item.titleEn : (item.title || styleLabel(style));
+    const descRaw = (lang === 'en' && item.descriptionEn) ? item.descriptionEn : (item.description || '');
+    const isLong = titleRaw.length > 95;
+    const heading = isLong ? styleLabel(style) : titleRaw;
+    const bodyText = isLong ? (descRaw ? titleRaw + '\n\n' + descRaw : titleRaw) : descRaw;
+
+    const closeSplash = () => {
+      const ov = $('#snss-splash-overlay');
+      if (ov) ov.remove();
+      try { sessionStorage.setItem('splashNoticeClosed', 'true'); } catch (e) {}
+    };
+
+    const card = el('div', {
+      className: `snss-splash-card ev-${style}`,
+      role: 'dialog',
+      'aria-modal': 'false',
+      'aria-label': heading
+    });
+    if (typeof item.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.accentColor.trim())) {
+      card.style.setProperty('--ev-accent', item.accentColor.trim());
+    }
+
+    const head = el('div', { className: 'splash-head' }, [
+      el('span', { className: 'splash-badge', textContent: styleLabel(style) }),
+      el('button', { type: 'button', className: 'splash-close', 'aria-label': t('बन्द गर्नुहोस्', 'Close'), textContent: '×', onClick: closeSplash })
+    ]);
+    card.append(head);
+
+    if (url && !isPdf) {
+      card.append(el('img', { className: 'splash-media', src: optimizeImg(url), alt: heading }));
+    }
+
+    const body = el('div', { className: 'splash-body' });
+    body.append(el('h3', { textContent: heading }));
+    const metaParts = [item.date ? num(item.date) : '', item.time || '', item.location || ''].filter(Boolean);
+    if (metaParts.length) {
+      body.append(el('div', { className: 'splash-meta', textContent: metaParts.join(' · ') }));
+    }
+    if ((style === 'countdown' || isEvent) && item.endDate) {
+      body.append(makeCountdownBoxes(item.endDate));
+    }
+    if (bodyText) {
+      body.append(el('p', { textContent: bodyText.length > 360 ? bodyText.slice(0, 360) + '…' : bodyText }));
+    }
+    card.append(body);
+
+    const actions = el('div', { className: 'splash-actions' });
+    const ctaHref = safeUrl(item.ctaUrl);
+    if (ctaHref) {
+      actions.append(el('a', {
+        className: 'btn btn-yellow btn-sm',
+        href: ctaHref,
+        target: /^https?:\/\//i.test(ctaHref) ? '_blank' : '',
+        rel: /^https?:\/\//i.test(ctaHref) ? 'noopener noreferrer' : '',
+        textContent: (lang === 'en' && item.ctaLabelEn) ? item.ctaLabelEn : (item.ctaLabel || t('थप हेर्नुहोस्', 'Learn more')),
+        onClick: closeSplash
+      }));
+    } else if (!isEvent) {
+      actions.append(el('button', {
+        type: 'button',
+        className: 'btn btn-blue btn-sm',
+        textContent: t('पूरा सूचना पढ्नुहोस्', 'Read full notice'),
+        onClick: () => { closeSplash(); openNotice(item); }
+      }));
+    }
+    if (url && isPdf) {
+      actions.append(el('a', {
+        className: 'btn btn-outline-blue btn-sm',
+        href: url, target: '_blank', rel: 'noopener noreferrer',
+        textContent: t('PDF खोल्नुहोस्', 'Open PDF')
+      }));
+    }
+    actions.append(el('button', {
+      type: 'button',
+      className: 'btn btn-outline-blue btn-sm',
+      textContent: t('बन्द गर्नुहोस्', 'Close'),
+      onClick: closeSplash
+    }));
+    card.append(actions);
+
+    const overlay = el('div', { id: 'snss-splash-overlay', className: 'snss-splash-overlay' }, [card]);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeSplash(); });
+    document.addEventListener('keydown', function escSplash(e) {
+      if (e.key === 'Escape') { closeSplash(); document.removeEventListener('keydown', escSplash); }
+    });
+    document.body.append(overlay);
+    ensureCountdownTimer();
+    splashShown = true;
+  }
 
   // ── Accessible Modal Dialog ───────────────────────────────────────────────
   function openDialog(children, headTitle = '') {
@@ -428,8 +605,11 @@
     const s = state.school || {};
     const p = state.principal || {};
 
-    if (s.name && lang === 'en') {
-      $$('.dyn-school-name').forEach(node => { node.textContent = s.name; });
+    if (s.name) {
+      $$('.dyn-school-name').forEach(node => {
+        if (node.dataset.neOrig === undefined) node.dataset.neOrig = node.dataset.ne || node.textContent;
+        node.textContent = lang === 'en' ? s.name : (s.nameNe || node.dataset.neOrig);
+      });
     }
 
     const bg = safeUrl(s.bgUrl);
@@ -480,19 +660,23 @@
       $$('.dyn-phone').forEach(a => { a.hidden = true; });
     }
 
-    if (s.about && $('#about-text') && lang === 'en') {
-      $('#about-text').textContent = s.about;
+    if ($('#about-text') && (s.about || s.aboutNe)) {
+      const ab = $('#about-text');
+      if (ab.dataset.neOrig === undefined) ab.dataset.neOrig = ab.dataset.ne || ab.textContent;
+      ab.textContent = lang === 'en' ? (s.about || ab.dataset.neOrig) : (s.aboutNe || s.about || ab.dataset.neOrig);
     }
 
-    // Seamless scrolling marquee displaying BOTH ticker & ticker2 from Firestore
+    // Seamless scrolling marquee displaying BOTH ticker & ticker2 (bilingual if provided)
     const bar = $('#announce-bar');
     const track = $('#announce-track');
     let dismissed = false;
     try { dismissed = sessionStorage.getItem('announceDismissed') === 'true'; } catch (e) {}
-    const lines = [s.ticker, s.ticker2].map(v => String(v || '').trim()).filter(Boolean);
+    const t1 = lang === 'ne' ? (s.tickerNe || s.ticker) : (s.ticker || s.tickerNe);
+    const t2 = lang === 'ne' ? (s.ticker2Ne || s.ticker2) : (s.ticker2 || s.ticker2Ne);
+    const lines = [t1, t2].map(v => String(v || '').trim()).filter(Boolean);
     const uniqueLines = lines.length === 2 && lines[0] === lines[1] ? [lines[0]] : lines;
-    if (bar && track && uniqueLines.length && !dismissed) {
-      // Repeat items inside each half so even short messages fill wide screens seamlessly
+    const tickerEnabled = !(state.theme && state.theme.sections && state.theme.sections.ticker === false);
+    if (bar && track && uniqueLines.length && !dismissed && tickerEnabled) {
       const halfItems = [];
       let totalLen = 0;
       while (totalLen < 140 || halfItems.length < uniqueLines.length) {
@@ -509,7 +693,8 @@
         el('span', { className: 'announce-dot', 'aria-hidden': 'true' }),
         el('span', { textContent: txt })
       ])));
-      const speedSec = Math.max(22, Math.min(55, Math.round(totalLen * 0.24)));
+      const baseSpeed = state.theme && Number(state.theme.tickerSpeed) ? Number(state.theme.tickerSpeed) : 0;
+      const speedSec = baseSpeed >= 12 && baseSpeed <= 80 ? baseSpeed : Math.max(22, Math.min(55, Math.round(totalLen * 0.24)));
       track.style.animationDuration = speedSec + 's';
       track.replaceChildren(buildGroup(false), buildGroup(true));
       bar.hidden = false;
@@ -531,11 +716,14 @@
       }
     }
 
-    // Principal details (message stays hidden if missing — never invent quote)
-    if (p.name && lang === 'en') {
-      $$('.principal-name').forEach(node => { node.textContent = p.name; });
+    // Principal details (bilingual restore supported; message stays hidden if missing)
+    if (p.name) {
+      $$('.principal-name').forEach(node => {
+        if (node.dataset.neOrig === undefined) node.dataset.neOrig = node.dataset.ne || node.textContent;
+        node.textContent = lang === 'en' ? p.name : (p.nameNe || node.dataset.neOrig);
+      });
     }
-    const msg = String(p.message || '').trim();
+    const msg = String((lang === 'ne' ? (p.messageNe || p.message) : (p.message || p.messageNe)) || '').trim();
     $$('.principal-message').forEach(node => {
       if (msg) {
         node.textContent = msg;
@@ -628,6 +816,112 @@
     }));
   }
 
+  // ── Events & Festival Announcements (Home + Notices) ─────────────────────
+  function renderEvents() {
+    const homeSec = $('#home-events-section');
+    const homeGrid = $('#home-events-grid');
+    const allBox = $('#all-events-list');
+    const rows = Array.isArray(state.events) ? state.events.filter(isNotExpired) : [];
+    const sorted = rows.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toMillis(b) - toMillis(a));
+    const secAllowed = !(state.theme && state.theme.sections && state.theme.sections.eventsSection === false);
+
+    const buildCard = ev => {
+      const st = validStyle(ev.style);
+      const title = (lang === 'en' && ev.titleEn) ? ev.titleEn : (ev.title || styleLabel(st));
+      const desc = (lang === 'en' && ev.descriptionEn) ? ev.descriptionEn : (ev.description || '');
+      const imgUrl = safeUrl(ev.imageUrl);
+      const ctaUrl = safeUrl(ev.ctaUrl);
+      const meta = [ev.date ? num(ev.date) : '', ev.time || '', ev.location || ''].filter(Boolean).join(' · ');
+      const card = el('article', { className: `event-card ev-${st}` });
+      if (typeof ev.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accentColor.trim())) {
+        card.style.setProperty('--ev-accent', ev.accentColor.trim());
+      }
+      card.append(el('div', { className: 'event-card-head' }, [
+        el('span', { textContent: styleLabel(st) }),
+        ev.pinned ? el('span', { textContent: t('★ प्रमुख', '★ Pinned') }) : document.createTextNode('')
+      ]));
+      if (imgUrl) card.append(el('img', { className: 'event-card-img', src: optimizeImg(imgUrl), alt: title, loading: 'lazy' }));
+      const body = el('div', { className: 'event-card-body' }, [
+        el('h3', { textContent: title }),
+        meta ? el('p', { className: 'event-card-meta', textContent: meta }) : document.createTextNode(''),
+        (st === 'countdown' && ev.endDate) ? makeCountdownBoxes(ev.endDate) : document.createTextNode(''),
+        desc ? el('p', { className: 'event-card-desc', textContent: desc.length > 180 ? desc.slice(0, 180) + '…' : desc }) : document.createTextNode('')
+      ]);
+      card.append(body);
+      const foot = el('div', { className: 'event-card-foot' }, [
+        el('button', { type: 'button', className: 'btn btn-outline-blue btn-xs', textContent: t('हेर्नुहोस्', 'View'), onClick: () => openSplash(ev, true) })
+      ]);
+      if (ctaUrl) {
+        foot.append(el('a', {
+          className: 'btn btn-yellow btn-xs',
+          href: ctaUrl,
+          target: /^https?:\/\//i.test(ctaUrl) ? '_blank' : '',
+          rel: /^https?:\/\//i.test(ctaUrl) ? 'noopener noreferrer' : '',
+          textContent: (lang === 'en' && ev.ctaLabelEn) ? ev.ctaLabelEn : (ev.ctaLabel || t('लिंक ↗', 'Open ↗'))
+        }));
+      }
+      card.append(foot);
+      return card;
+    };
+
+    if (homeSec && homeGrid) {
+      const homeList = sorted.filter(e => e.showOnHome !== false).slice(0, 6);
+      if (homeList.length && secAllowed) {
+        homeGrid.replaceChildren(...homeList.map(buildCard));
+        homeSec.hidden = false;
+      } else {
+        homeGrid.replaceChildren();
+        homeSec.hidden = true;
+      }
+    }
+    if (allBox) {
+      allBox.replaceChildren(...(sorted.length ? sorted.map(buildCard) : [el('p', { className: 'muted small', textContent: t('अहिले सक्रिय कार्यक्रम छैन।', 'No active events right now.') })]));
+    }
+    ensureCountdownTimer();
+  }
+
+  // ── Custom CMS-Managed Sections ──────────────────────────────────────────
+  function renderCustomSections() {
+    const host = $('#cms-custom-sections');
+    if (!host) return;
+    const secAllowed = !(state.theme && state.theme.sections && state.theme.sections.customSections === false);
+    const list = (Array.isArray(state.customSections) ? state.customSections : [])
+      .filter(s => s && s.visible !== false)
+      .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    if (!secAllowed || !list.length) {
+      host.replaceChildren();
+      return;
+    }
+    host.replaceChildren(...list.map(s => {
+      const bandCls = ['band-white', 'band-paper', 'band-mist', 'cms-band-blue'].includes(s.themeBand) ? s.themeBand : 'band-white';
+      const isDark = bandCls === 'cms-band-blue';
+      const title = (lang === 'en' && s.titleEn) ? s.titleEn : (s.title || '');
+      const eyebrow = (lang === 'en' && s.eyebrowEn) ? s.eyebrowEn : (s.eyebrow || '');
+      const body = (lang === 'en' && s.bodyEn) ? s.bodyEn : (s.body || '');
+      const imgUrl = safeUrl(s.imageUrl);
+      const ctaUrl = safeUrl(s.ctaUrl);
+      const textCol = el('div', {}, [
+        eyebrow ? el('p', { className: 'eyebrow' + (isDark ? ' eyebrow-light' : ''), textContent: eyebrow }) : document.createTextNode(''),
+        title ? el('h2', { textContent: title }) : document.createTextNode(''),
+        body ? el('p', { className: 'muted', style: 'margin-top:10px;white-space:pre-line;', textContent: body }) : document.createTextNode(''),
+        ctaUrl ? el('div', { className: 'btn-row', style: 'margin-top:16px;' }, [
+          el('a', {
+            className: isDark ? 'btn btn-yellow' : 'btn btn-blue',
+            href: ctaUrl,
+            target: /^https?:\/\//i.test(ctaUrl) ? '_blank' : '',
+            rel: /^https?:\/\//i.test(ctaUrl) ? 'noopener noreferrer' : '',
+            textContent: (lang === 'en' && s.ctaLabelEn) ? s.ctaLabelEn : (s.ctaLabel || t('थप जान्नुहोस्', 'Learn more'))
+          })
+        ]) : document.createTextNode('')
+      ]);
+      const inner = el('div', { className: 'cms-custom-card' + (imgUrl ? '' : ' no-img') }, imgUrl
+        ? [el('img', { src: optimizeImg(imgUrl), alt: title, loading: 'lazy' }), textCol]
+        : [textCol]
+      );
+      return el('section', { className: 'band ' + bandCls }, [el('div', { className: 'wrap' }, [inner])]);
+    }));
+  }
+
   // ── Language Toggle (Nepali default, English switch) ──────────────────────
   function applyLanguage() {
     document.documentElement.lang = lang;
@@ -675,6 +969,8 @@
 
     renderSettings();
     renderNotices();
+    renderEvents();
+    renderCustomSections();
     renderResults();
     renderPeople();
     renderGallery();
@@ -951,32 +1247,45 @@
   if (typeof db === 'undefined') return;
   const onErr = err => console.error('Firestore read error:', err);
 
-  ['school', 'principal'].forEach(docId => {
+  ['school', 'principal', 'theme'].forEach(docId => {
     db.collection('settings').doc(docId).onSnapshot(doc => {
       if (!doc.exists) return;
       state[docId] = doc.data();
+      if (docId === 'theme' && window.SNSSTheme) {
+        window.SNSSTheme.apply(state.theme);
+        renderEvents();
+        renderCustomSections();
+      }
       renderSettings();
     }, onErr);
   });
 
-  ['notices', 'staff', 'committee', 'gallery', 'results'].forEach(colName => {
+  ['notices', 'events', 'customSections', 'staff', 'committee', 'gallery', 'results'].forEach(colName => {
     db.collection(colName).onSnapshot(snap => {
       const rows = snap.docs.map(d => d.data());
-      if (colName === 'notices' || colName === 'gallery' || colName === 'results') {
+      if (colName === 'notices' || colName === 'gallery' || colName === 'results' || colName === 'events') {
         rows.sort((a, b) => toMillis(b) - toMillis(a));
       }
       if (!rows.length && snap.metadata && snap.metadata.fromCache) return;
       state[colName] = rows;
 
-      if (colName === 'notices') {
+      const isHome = location.pathname === '/' || location.pathname === '/index.html' || location.pathname === '/home';
+      let seen = false;
+      try { seen = sessionStorage.getItem('splashNoticeClosed') === 'true'; } catch (e) {}
+
+      if (colName === 'events') {
+        renderEvents();
+        const evSplash = isHome ? rows.find(ev => ev.showAsSplash === true && isNotExpired(ev)) : null;
+        if (evSplash && !seen && !splashShown) {
+          openSplash(evSplash, true);
+        }
+      } else if (colName === 'customSections') {
+        renderCustomSections();
+      } else if (colName === 'notices') {
         renderNotices();
-        const isHome = location.pathname === '/' || location.pathname === '/index.html' || location.pathname === '/home';
-        const splash = isHome ? rows.find(n => n.isSplash === true) : null;
-        let seen = false;
-        try { seen = sessionStorage.getItem('splashNoticeClosed') === 'true'; } catch (e) {}
-        if (splash && !seen) {
-          openNotice(splash);
-          try { sessionStorage.setItem('splashNoticeClosed', 'true'); } catch (e) {}
+        const splash = isHome ? rows.find(n => n.isSplash === true && isNotExpired(n)) : null;
+        if (splash && !seen && !splashShown) {
+          openSplash(splash, false);
         }
       } else if (colName === 'results') {
         renderResults();

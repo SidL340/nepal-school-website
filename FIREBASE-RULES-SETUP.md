@@ -19,8 +19,12 @@ service cloud.firestore {
 
     function isAuthenticated() { return request.auth != null; }
     // Disable public sign-up in Authentication -> Settings -> User actions,
-    // or tighten to a custom claim / verified email allowlist.
-    function isAdmin() { return isAuthenticated(); }
+    // AND replace with your verified admin email(s) below so NO ONE ELSE can write or read secrets:
+    function isAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email in ['nepalsecondaryschool.bdn@gmail.com'];
+    }
 
     function hasRequiredFields(data, fields) { return data.keys().hasAll(fields); }
     function hasOnlyAllowedFields(data, fields) { return data.keys().hasOnly(fields); }
@@ -99,10 +103,10 @@ service cloud.firestore {
     }
     function isValidSchoolSettings(data) {
       return hasOnlyAllowedFields(data, [
-          'name', 'tagline', 'ticker', 'ticker2',
+          'name', 'nameNe', 'tagline', 'ticker', 'tickerNe', 'ticker2', 'ticker2Ne',
           'address', 'province', 'phone', 'estd',
           'email1', 'email2', 'facebook1', 'facebook2',
-          'about', 'logoUrl', 'bgUrl', 'heroSlides',
+          'about', 'aboutNe', 'logoUrl', 'bgUrl', 'heroSlides',
           'mapsUrl', 'mapCoords', 'mapCoordsDms', 'mapEmbedUrl',
           'statStudents', 'statStudentsSuffix', 'statStudentsLabel',
           'statStaff', 'statStaffSuffix', 'statStaffLabel',
@@ -110,9 +114,12 @@ service cloud.firestore {
           'statYears', 'statYearsSuffix', 'statYearsLabel'
         ]) &&
         isValidOptionalString(data, 'name', 0, 200) &&
+        isValidOptionalString(data, 'nameNe', 0, 200) &&
         isValidOptionalString(data, 'tagline', 0, 300) &&
         isValidOptionalString(data, 'ticker', 0, 500) &&
+        isValidOptionalString(data, 'tickerNe', 0, 500) &&
         isValidOptionalString(data, 'ticker2', 0, 500) &&
+        isValidOptionalString(data, 'ticker2Ne', 0, 500) &&
         isValidOptionalString(data, 'address', 0, 300) &&
         isValidOptionalString(data, 'province', 0, 300) &&
         isValidOptionalString(data, 'phone', 0, 40) &&
@@ -122,6 +129,7 @@ service cloud.firestore {
         isValidOptionalHttpUrl(data, 'facebook1') &&
         isValidOptionalHttpUrl(data, 'facebook2') &&
         isValidOptionalString(data, 'about', 0, 10000) &&
+        isValidOptionalString(data, 'aboutNe', 0, 10000) &&
         isValidOptionalMediaUrl(data, 'logoUrl') &&
         isValidOptionalMediaUrl(data, 'bgUrl') &&
         isValidHeroSlides(data) &&
@@ -159,7 +167,7 @@ service cloud.firestore {
         'Class', 'Important', 'Splash', 'Other'
       ];
       return hasOnlyAllowedFields(data, [
-          'title', 'titleEn', 'date', 'category',
+          'title', 'titleEn', 'date', 'endDate', 'category', 'style',
           'description', 'descriptionEn',
           'important', 'isSplash', 'imageUrl', 'createdAt'
         ]) &&
@@ -167,7 +175,9 @@ service cloud.firestore {
         isValidNonEmptyString(data.title, 1, 2000) &&
         isValidOptionalString(data, 'titleEn', 0, 2000) &&
         isValidOptionalString(data, 'date', 0, 40) &&
+        isValidOptionalString(data, 'endDate', 0, 40) &&
         (!('category' in data) || (data.category is string && data.category in validCategories)) &&
+        isValidOptionalString(data, 'style', 0, 40) &&
         isValidOptionalString(data, 'description', 0, 10000) &&
         isValidOptionalString(data, 'descriptionEn', 0, 10000) &&
         isValidOptionalBool(data, 'important') &&
@@ -253,6 +263,24 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isAdmin() && isValidPrincipalSettings(request.resource.data);
       allow delete: if false;
+    }
+    match /settings/theme {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+    // STRICTLY PRIVATE: TOTP 2FA secret, SHA-256 backup hashes, allowedEmails list
+    match /settings/security {
+      allow read, create, update: if isAdmin();
+      allow delete: if false;
+    }
+    match /events/{eventId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /customSections/{secId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     match /notices/{noticeId} {
       allow read: if true;

@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@600;700;800&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="site.css?v=5">
+  <script src="cms-theme.js?v=1"></script>
 </head>
 <body data-title-ne="सूचना पाटी | श्री नेपाल माध्यमिक विद्यालय" data-title-en="Notices | Shree Nepal Secondary School">
   <a class="skip-link" href="#main" data-en="Skip to content">मुख्य सामग्रीमा जानुहोस्</a>
@@ -41,6 +42,12 @@
       <p id="notices-status" class="notice-note" hidden></p>
     </div></section>
 
+    <section class="band band-paper" id="events"><div class="wrap">
+      <p class="eyebrow" data-en="Events & programs">कार्यक्रम र उत्सव</p>
+      <h2 style="margin-bottom:6px;" data-en="Upcoming events & special announcements">आगामी कार्यक्रम तथा विशेष घोषणाहरू</h2>
+      <div id="all-events-list" class="events-grid"></div>
+    </div></section>
+
     <section class="band band-mist" id="results" hidden><div class="wrap">
       <p class="eyebrow" data-en="Exam results & sheets">परीक्षाफल तथा नतिजा</p>
       <h2 style="margin-bottom:6px;" data-en="Result sheets (PDF / Image)">नतिजा तथा परीक्षाफल पत्रहरू</h2>
@@ -68,6 +75,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
-  <script src="site.js?v=4"></script>
+  <script src="site.js?v=5"></script>
 </body>
 </html>

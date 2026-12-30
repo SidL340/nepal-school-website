@@ -20,6 +20,10 @@
   <!-- Supabase Storage Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <!-- CMS Theme Engine + Local Zero-Leak QR + RFC 6238 Authenticator 2FA -->
+  <script src="cms-theme.js?v=1"></script>
+  <script src="lib/qrcode.min.js?v=1"></script>
+  <script src="totp-2fa.js?v=1"></script>
 
   <style>
     :root {
@@ -584,6 +588,28 @@
       .item-card { flex-wrap: wrap; }
       .item-actions { width: 100%; justify-content: flex-end; padding-top: 6px; border-top: 1px solid var(--mist); }
     }
+    /* ── CMS Theme Studio, Event Styles, Custom Sections & 2FA UI ── */
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .preset-btn { text-align: left; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--white); cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+    .preset-btn:hover { border-color: var(--blue); }
+    .preset-btn.active { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(20, 58, 122, 0.2); }
+    .swatch-strip { display: flex; gap: 4px; }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.12); }
+    .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+    .color-field { display: flex; flex-direction: column; gap: 4px; }
+    .color-field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .color-pick-row { display: flex; align-items: center; gap: 6px; }
+    .color-pick-row input[type="color"] { width: 38px; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; cursor: pointer; flex-shrink: 0; }
+    .color-pick-row input[type="text"] { font-family: monospace; font-size: 13px; padding: 6px 8px; min-height: 34px; width: 100%; }
+    .theme-preview-box { border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 10px; }
+    .sec-toggle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .sec-toggle-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 13.5px; font-weight: 600; }
+    .otp-input { text-align: center; font-family: monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.28em; padding: 10px 12px; }
+    .qr-box { display: inline-flex; padding: 12px; background: #fff; border: 2px solid var(--blue); border-radius: 10px; }
+    .backup-codes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+    .backup-code-chip { font-family: monospace; font-size: 14px; font-weight: 700; text-align: center; padding: 7px 6px; background: var(--mist); border: 1px solid var(--line); border-radius: 4px; color: var(--blue-deep); user-select: all; }
+    .ev-badge-preview { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 800; color: #fff; background: var(--blue-deep); text-transform: uppercase; }
+    .security-callout { padding: 12px 14px; border-radius: 6px; background: #fef9c3; border: 1px solid #eab308; color: #422006; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px; }
   </style>
 </head>
 <body>
@@ -617,7 +643,23 @@
     </form>
     <div id="login-error" role="alert"></div>
     <div id="login-info" role="status"></div>
-    <div class="login-foot">
+    <!-- Step 2: Authenticator App 2FA Verification -->
+    <div id="totp-verify-box" style="display:none;margin-top:6px;">
+      <p class="small" style="text-align:center;margin-bottom:10px;color:var(--blue-deep);font-weight:700;" data-ne="चरण २: Authenticator एपको ६ अंकको कोड हाल्नुहोस्">Step 2: Enter 6-digit Authenticator Code</p>
+      <p class="small muted" style="text-align:center;margin-bottom:10px;" id="totp-verify-email"></p>
+      <form id="totp-verify-form">
+        <div class="form-group">
+          <label for="totp-code-input" data-ne="६ अंकको OTP वा ब्याकअप कोड">6-Digit OTP or Backup Code</label>
+          <input type="text" id="totp-code-input" class="otp-input" inputmode="text" autocomplete="one-time-code" placeholder="000000" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="totp-verify-btn" data-ne="प्रमाणित गरेर पोर्टल खोल्नुहोस्">Verify & Enter Portal</button>
+      </form>
+      <div id="totp-verify-error" role="alert" style="display:none;margin-top:10px;padding:9px 11px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b42318;font-size:13px;"></div>
+      <div class="login-foot" style="justify-content:center;margin-top:12px;">
+        <button type="button" class="link-btn" id="totp-cancel-btn" data-ne="रद्द गरेर लग आउट गर्नुहोस्">Cancel & Sign Out</button>
+      </div>
+    </div>
+    <div class="login-foot" id="login-foot-links">
       <button type="button" class="link-btn" id="forgot-pw-btn" data-ne="पासवर्ड बिर्सनुभयो?">Forgot password?</button>
       <a href="/" data-ne="← मुख्य वेबसाइट">← Back to website</a>
     </div>
@@ -648,6 +690,16 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
           <span data-ne="सूचना पाटी">Notices</span>
           <span class="nav-count" id="nav-count-notices">–</span>
+        </button>
+        <button type="button" class="nav-item" data-section="events">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span data-ne="कार्यक्रम र पपअप">Events & Styles</span>
+          <span class="nav-count" id="nav-count-events">–</span>
+        </button>
+        <button type="button" class="nav-item" data-section="sections">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="6" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg>
+          <span data-ne="थप खण्डहरू">Custom Sections</span>
+          <span class="nav-count" id="nav-count-sections">–</span>
         </button>
         <button type="button" class="nav-item" data-section="staff">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -687,6 +739,14 @@
         <button type="button" class="nav-item" data-section="principal">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span data-ne="प्रधानाध्यापक">Principal</span>
+        </button>
+        <button type="button" class="nav-item" data-section="theme">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          <span data-ne="थिम, रङ र फन्ट">Theme & Fonts</span>
+        </button>
+        <button type="button" class="nav-item" data-section="security">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span data-ne="सुरक्षा र 2FA">Security & 2FA</span>
         </button>
         <button type="button" class="nav-item" data-section="tools">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -886,12 +946,47 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="notice-description">
-                <span data-ne="विवरण (ऐच्छिक)">Description (Optional)</span>
-                <span class="hint" data-ne="लामो पोस्ट शीर्षकको साटो यहाँ राख्नुहोस्">Put long announcements here instead of Title</span>
-              </label>
-              <textarea id="notice-description" rows="4" placeholder="Short summary or full details about this notice..."></textarea>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="notice-title-en" data-ne="अङ्ग्रेजी शीर्षक (ऐच्छिक)">Title in English (Optional)</label>
+                <input type="text" id="notice-title-en" placeholder="Optional English title for EN language toggle">
+              </div>
+              <div class="form-group">
+                <label for="notice-style" data-ne="पपअप / सूचना शैली">Splash Popup Style</label>
+                <select id="notice-style">
+                  <option value="classic">Classic Official</option>
+                  <option value="festival">Festival Greeting</option>
+                  <option value="admission">Admission Open</option>
+                  <option value="exam">Exam Alert</option>
+                  <option value="holiday">Holiday Notice</option>
+                  <option value="result">Result Published</option>
+                  <option value="sports">Sports & Culture</option>
+                  <option value="award">Award & Honour</option>
+                  <option value="poster">Poster / Flyer</option>
+                  <option value="countdown">Countdown Event</option>
+                  <option value="urgent">Urgent Alert</option>
+                  <option value="minimal">Minimal Clean Card</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="notice-description">
+                  <span data-ne="विवरण (नेपाली / मुख्य)">Description (Nepali / Main)</span>
+                  <span class="hint" data-ne="लामो पोस्ट शीर्षकको साटो यहाँ राख्नुहोस्">Put long announcements here instead of Title</span>
+                </label>
+                <textarea id="notice-description" rows="4" placeholder="Short summary or full details about this notice..."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="notice-description-en" data-ne="विवरण (अङ्ग्रेजी ऐच्छिक)">Description in English (Optional)</label>
+                <textarea id="notice-description-en" rows="4" placeholder="English version shown when visitor toggles English..."></textarea>
+              </div>
+            </div>
+
+            <div class="form-group" style="max-width:260px;">
+              <label for="notice-end-date" data-ne="स्वतः लुक्ने मिति (ऐच्छिक A.D.)">Auto-hide End Date (Optional)</label>
+              <input type="date" id="notice-end-date">
             </div>
 
             <div class="toggle-strip">
@@ -1114,21 +1209,37 @@
             <div class="card-head"><h3 data-ne="परिचय र ब्यानर">Identity & Marquee</h3></div>
             <div class="form-row">
               <div class="form-group">
-                <label for="school-name" data-ne="विद्यालयको नाम">School Name</label>
+                <label for="school-name" data-ne="विद्यालयको नाम (EN)">School Name (English)</label>
                 <input type="text" id="school-name" placeholder="Shree Nepal Secondary School">
               </div>
               <div class="form-group">
-                <label for="school-tagline" data-ne="ट्यागलाइन">Tagline</label>
-                <input type="text" id="school-tagline" placeholder="Community school from ECD to Class 12">
+                <label for="school-name-ne" data-ne="विद्यालयको नाम (नेपाली)">School Name (Nepali)</label>
+                <input type="text" id="school-name-ne" placeholder="श्री नेपाल माध्यमिक विद्यालय">
               </div>
             </div>
             <div class="form-group">
-              <label for="school-ticker" data-ne="गृहपृष्ठ स्क्रोल सूचना — लाइन १">Scrolling Ticker Line 1</label>
-              <input type="text" id="school-ticker" placeholder="Line 1 announcement">
+              <label for="school-tagline" data-ne="ट्यागलाइन">Tagline</label>
+              <input type="text" id="school-tagline" placeholder="Community school from ECD to Class 12">
             </div>
-            <div class="form-group">
-              <label for="school-ticker2" data-ne="गृहपृष्ठ स्क्रोल सूचना — लाइन २">Scrolling Ticker Line 2</label>
-              <input type="text" id="school-ticker2" placeholder="Line 2 announcement">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="school-ticker" data-ne="स्क्रोल सूचना — लाइन १ (EN)">Scrolling Ticker Line 1 (EN)</label>
+                <input type="text" id="school-ticker" placeholder="Line 1 announcement">
+              </div>
+              <div class="form-group">
+                <label for="school-ticker-ne" data-ne="स्क्रोल सूचना — लाइन १ (नेपाली)">Scrolling Ticker Line 1 (NE)</label>
+                <input type="text" id="school-ticker-ne" placeholder="लाइन १ नेपालीमा (ऐच्छिक)">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="school-ticker2" data-ne="स्क्रोल सूचना — लाइन २ (EN)">Scrolling Ticker Line 2 (EN)</label>
+                <input type="text" id="school-ticker2" placeholder="Line 2 announcement">
+              </div>
+              <div class="form-group">
+                <label for="school-ticker2-ne" data-ne="स्क्रोल सूचना — लाइन २ (नेपाली)">Scrolling Ticker Line 2 (NE)</label>
+                <input type="text" id="school-ticker2-ne" placeholder="लाइन २ नेपालीमा (ऐच्छिक)">
+              </div>
             </div>
 
             <div class="divider"></div>
@@ -1227,9 +1338,15 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="school-about" data-ne="विद्यालयको बारेमा (About पृष्ठ)">About the School (About page)</label>
-              <textarea id="school-about" rows="5" placeholder="Write about school history, community roots, and vision..."></textarea>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="school-about" data-ne="विद्यालयको बारेमा (EN)">About the School (English)</label>
+                <textarea id="school-about" rows="4" placeholder="Write about school history, community roots, and vision..."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="school-about-ne" data-ne="विद्यालयको बारेमा (नेपाली)">About the School (Nepali)</label>
+                <textarea id="school-about-ne" rows="4" placeholder="विद्यालयको इतिहास र उद्देश्य नेपालीमा..."></textarea>
+              </div>
             </div>
 
             <div class="divider"></div>
@@ -1432,6 +1549,287 @@
               <a class="btn btn-primary" href="https://hajirinepal.vercel.app" target="_blank" rel="noopener noreferrer" data-ne="नयाँ ट्याबमा खोल्नुहोस् ↗">Open in New Tab ↗</a>
               <button type="button" class="btn btn-yellow" id="hajiri-popup-btn" data-ne="छुट्टै विन्डोमा खोल्नुहोस्">Open Side-by-Side Window</button>
               <button type="button" class="btn btn-outline" id="hajiri-copy-btn" data-ne="/hajiri लिंक कपी गर्नुहोस्">Copy /hajiri Link</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── EVENTS & POPUP STYLES ── -->
+        <section id="section-events" class="content-panel">
+          <div class="panel-header">
+            <h2 data-ne="कार्यक्रम र पपअप शैली">Events & Splash Styles</h2>
+            <p data-ne="१२ वटा आकर्षक शैलीमा चाडपर्व, भर्ना, परीक्षा, खेलकुद, सम्मान वा काउन्टडाउन कार्यक्रम थप्नुहोस् र गृहपृष्ठको मध्य पपअपको रूपमा देखाउनुहोस्।">Create festival greetings, admissions campaigns, exams, sports days, awards, posters, or live countdown events with 12 customizable styles.</p>
+          </div>
+
+          <div class="card card-highlight" id="ev-form-card">
+            <div class="card-head">
+              <h3 id="ev-form-title" data-ne="+ नयाँ कार्यक्रम थप्नुहोस्">+ Add New Event / Styled Popup</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="ev-cancel-btn" hidden data-ne="सम्पादन रद्द">Cancel Edit</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="ev-title" data-ne="शीर्षक (नेपाली / मुख्य) *">Title (Nepali / Main) *</label><input type="text" id="ev-title" placeholder="e.g. विजया दशमी तथा दीपावलीको हार्दिक शुभकामना"></div>
+              <div class="form-group"><label for="ev-title-en" data-ne="शीर्षक (अङ्ग्रेजी ऐच्छिक)">Title (English Optional)</label><input type="text" id="ev-title-en" placeholder="e.g. Happy Dashain & Tihar Wishes"></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="ev-style" data-ne="कार्यक्रम / पपअप शैली">Event / Splash Style</label>
+                <select id="ev-style">
+                  <option value="classic">Classic Official Notice</option>
+                  <option value="festival">Festival Greeting</option>
+                  <option value="admission">Admission Open</option>
+                  <option value="exam">Exam Alert</option>
+                  <option value="holiday">Holiday Notice</option>
+                  <option value="result">Result Published</option>
+                  <option value="sports">Sports & Culture</option>
+                  <option value="award">Award & Honour</option>
+                  <option value="poster">Poster / Flyer Focus</option>
+                  <option value="countdown">Countdown Event</option>
+                  <option value="urgent">Urgent Alert</option>
+                  <option value="minimal">Minimal Clean Card</option>
+                </select>
+              </div>
+              <div class="form-group"><label for="ev-accent" data-ne="अनुकूल रङ (ऐच्छिक)">Custom Accent Color</label><div class="color-pick-row"><input type="color" id="ev-accent-pick" value="#ebb91c"><input type="text" id="ev-accent" placeholder="#ebb91c"></div></div>
+              <div class="form-group"><label for="ev-date" data-ne="मिति (वि.सं. वा A.D.)">Event Date</label><input type="text" id="ev-date" placeholder="२०८३/१०/१५"></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label for="ev-end-date" data-ne="काउन्टडाउन / अन्त्य मिति (A.D.)">Countdown / Expiry (A.D.)</label><input type="date" id="ev-end-date"></div>
+              <div class="form-group"><label for="ev-time" data-ne="समय">Time</label><input type="text" id="ev-time" placeholder="10:00 AM"></div>
+              <div class="form-group"><label for="ev-location" data-ne="स्थान">Location</label><input type="text" id="ev-location" placeholder="School Assembly Ground"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="ev-desc" data-ne="विवरण (नेपाली)">Description (Nepali)</label><textarea id="ev-desc" rows="3" placeholder="कार्यक्रमको विवरण..."></textarea></div>
+              <div class="form-group"><label for="ev-desc-en" data-ne="विवरण (अङ्ग्रेजी)">Description (English)</label><textarea id="ev-desc-en" rows="3" placeholder="Optional English details..."></textarea></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label for="ev-cta-label" data-ne="बटन पाठ (NE)">Button Label (NE)</label><input type="text" id="ev-cta-label" placeholder="भर्ना हेर्नुहोस्"></div>
+              <div class="form-group"><label for="ev-cta-label-en" data-ne="बटन पाठ (EN)">Button Label (EN)</label><input type="text" id="ev-cta-label-en" placeholder="Apply Now"></div>
+              <div class="form-group"><label for="ev-cta-url" data-ne="बटन लिंक (URL वा /path)">Button URL</label><input type="text" id="ev-cta-url" placeholder="/contact or https://..."></div>
+            </div>
+            <div class="form-group">
+              <label for="ev-image" data-ne="पोस्टर / ब्यानर तस्बिर (ऐच्छिक)">Poster / Banner Image (Optional)</label>
+              <input type="file" id="ev-image" accept="image/*">
+              <div id="ev-file-preview"></div>
+              <div class="progress-wrap" id="ev-progress-wrap"><div class="progress-bar"><div class="progress-fill" id="ev-progress"></div></div></div>
+            </div>
+            <div class="toggle-strip">
+              <label class="toggle-group"><span class="toggle"><input type="checkbox" id="ev-splash"><span class="slider"></span></span><span data-ne="मध्य पपअप (Centered Splash) देखाउनुहोस्">Show as Centered Splash Popup</span></label>
+              <label class="toggle-group"><span class="toggle"><input type="checkbox" id="ev-home" checked><span class="slider"></span></span><span data-ne="गृहपृष्ठ कार्यक्रम खण्डमा देखाउनुहोस्">Show on Home Events Section</span></label>
+              <label class="toggle-group"><span class="toggle"><input type="checkbox" id="ev-pinned"><span class="slider"></span></span><span data-ne="प्रमुख (Pinned)">Pin to Top</span></label>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="ev-save-btn" data-ne="+ कार्यक्रम सुरक्षित गर्नुहोस्">+ Publish Event</button>
+              <button type="button" class="btn btn-outline" id="ev-preview-btn" data-ne="शैली पूर्वावलोकन">Preview Style</button>
+            </div>
+          </div>
+          <div id="events-admin-list"><div class="empty">Loading events...</div></div>
+        </section>
+
+        <!-- ── CUSTOM HOMEPAGE SECTIONS ── -->
+        <section id="section-sections" class="content-panel">
+          <div class="panel-header">
+            <h2 data-ne="थप खण्डहरू (Custom Sections)">Custom Homepage Sections</h2>
+            <p data-ne="मुख्य वेबसाइटमा चाहेको नयाँ खण्ड, ब्यानर वा सूचना ब्लक थप्नुहोस्, क्रम बदल्नुहोस्, लुकाउनुहोस् वा हटाउनुहोस्।">Add, edit, reorder, hide, or delete custom bilingual blocks on the home page.</p>
+          </div>
+          <div class="card card-highlight" id="csec-form-card">
+            <div class="card-head">
+              <h3 id="csec-form-title" data-ne="+ नयाँ खण्ड थप्नुहोस्">+ Add Custom Section</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="csec-cancel-btn" hidden data-ne="सम्पादन रद्द">Cancel Edit</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="csec-title" data-ne="शीर्षक (नेपाली) *">Title (Nepali) *</label><input type="text" id="csec-title" placeholder="छात्रवृत्ति योजना"></div>
+              <div class="form-group"><label for="csec-title-en" data-ne="शीर्षक (अङ्ग्रेजी)">Title (English)</label><input type="text" id="csec-title-en" placeholder="Scholarship Program"></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label for="csec-eyebrow" data-ne="माथिल्लो ट्याग (NE)">Eyebrow Tag (NE)</label><input type="text" id="csec-eyebrow" placeholder="विशेष अवसर"></div>
+              <div class="form-group"><label for="csec-eyebrow-en" data-ne="माथिल्लो ट्याग (EN)">Eyebrow Tag (EN)</label><input type="text" id="csec-eyebrow-en" placeholder="Opportunity"></div>
+              <div class="form-group">
+                <label for="csec-band" data-ne="पृष्ठभूमि रङ">Band Theme</label>
+                <select id="csec-band">
+                  <option value="band-white">White</option>
+                  <option value="band-paper">Cotton Paper</option>
+                  <option value="band-mist">Soft Mist</option>
+                  <option value="cms-band-blue">Primary Dark Banner</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="csec-body" data-ne="विवरण (नेपाली)">Body (Nepali)</label><textarea id="csec-body" rows="3"></textarea></div>
+              <div class="form-group"><label for="csec-body-en" data-ne="विवरण (अङ्ग्रेजी)">Body (English)</label><textarea id="csec-body-en" rows="3"></textarea></div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group"><label for="csec-cta-label" data-ne="बटन पाठ (NE)">CTA Label (NE)</label><input type="text" id="csec-cta-label" placeholder="थप जान्नुहोस्"></div>
+              <div class="form-group"><label for="csec-cta-label-en" data-ne="बटन पाठ (EN)">CTA Label (EN)</label><input type="text" id="csec-cta-label-en" placeholder="Learn more"></div>
+              <div class="form-group"><label for="csec-cta-url" data-ne="बटन लिंक">CTA URL</label><input type="text" id="csec-cta-url" placeholder="/contact"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="csec-order" data-ne="क्रम संख्या">Order</label><input type="number" id="csec-order" min="1" max="999" value="1"></div>
+              <div class="form-group"><label for="csec-image" data-ne="तस्बिर (ऐच्छिक)">Image (Optional)</label><input type="file" id="csec-image" accept="image/*"><div class="progress-wrap" id="csec-progress-wrap"><div class="progress-bar"><div class="progress-fill" id="csec-progress"></div></div></div></div>
+            </div>
+            <div class="toggle-strip">
+              <label class="toggle-group"><span class="toggle"><input type="checkbox" id="csec-visible" checked><span class="slider"></span></span><span data-ne="वेबसाइटमा देखाउनुहोस्">Visible on Website</span></label>
+            </div>
+            <div class="btn-row"><button type="button" class="btn btn-primary" id="csec-save-btn" data-ne="+ खण्ड सुरक्षित गर्नुहोस्">+ Save Section</button></div>
+          </div>
+          <div id="csec-admin-list"><div class="empty">Loading custom sections...</div></div>
+        </section>
+
+        <!-- ── THEME, COLORS, FONTS & LAYOUT ── -->
+        <section id="section-theme" class="content-panel">
+          <div class="panel-header">
+            <h2 data-ne="थिम, रङ, फन्ट र लेआउट">Theme, Colors, Fonts & Layout</h2>
+            <p data-ne="वेबसाइटको रङ, नेपाली/अङ्ग्रेजी फन्ट, आकार, पपअप र खण्ड देखाउने/लुकाउने सेटिङ सीधै यहाँबाट बदल्नुहोस्।">Customize presets, exact colors, Nepali & English Google Fonts, corner radius, splash card behavior, and section visibility live.</p>
+          </div>
+
+          <div class="card card-highlight">
+            <div class="card-head"><h3 data-ne="एक-क्लिक थिम प्रिसेटहरू">One-Click Theme Presets</h3></div>
+            <div class="preset-grid" id="theme-presets-grid"></div>
+            <div class="theme-preview-box" id="theme-live-preview"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3 data-ne="रङ र फन्ट अनुकूलन">Colors & Typography</h3></div>
+            <div class="color-grid" id="theme-colors-grid"></div>
+            <div class="divider"></div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="th-font-display" data-ne="शीर्षक फन्ट (Display)">Display Heading Font</label>
+                <select id="th-font-display">
+                  <option value="Eczar">Eczar (Default NE/EN)</option>
+                  <option value="Noto Serif Devanagari">Noto Serif Devanagari</option>
+                  <option value="Rozha One">Rozha One (Bold Festive)</option>
+                  <option value="Poppins">Poppins (Modern Sans)</option>
+                  <option value="Playfair Display">Playfair Display</option>
+                  <option value="Mukta">Mukta</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="th-font-body" data-ne="मुख्य पाठ फन्ट (Body)">Body Text Font</label>
+                <select id="th-font-body">
+                  <option value="Mukta">Mukta (Default NE/EN)</option>
+                  <option value="Noto Sans Devanagari">Noto Sans Devanagari</option>
+                  <option value="Hind">Hind</option>
+                  <option value="Inter">Inter</option>
+                  <option value="Poppins">Poppins</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="th-base-size" data-ne="अक्षर आकार (px)">Base Font Size (15–19px)</label>
+                <input type="range" id="th-base-size" min="15" max="19" step="1" value="17">
+                <span class="hint" id="th-base-size-val">17px</span>
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="th-radius" data-ne="कुनाको गोलाइ (Radius)">Corner Radius (0–18px)</label>
+                <input type="range" id="th-radius" min="0" max="18" step="1" value="8">
+                <span class="hint" id="th-radius-val">8px</span>
+              </div>
+              <div class="form-group">
+                <label for="th-ticker-speed" data-ne="स्क्रोल गति (सेकेन्ड)">Ticker Speed (sec)</label>
+                <input type="range" id="th-ticker-speed" min="14" max="65" step="1" value="28">
+                <span class="hint" id="th-ticker-speed-val">28s</span>
+              </div>
+              <div class="form-group">
+                <label for="th-splash-dim" data-ne="पपअप पछाडिको धमिलोपन">Splash Backdrop Dim (0–0.45)</label>
+                <input type="range" id="th-splash-dim" min="0" max="0.45" step="0.05" value="0.22">
+                <span class="hint" id="th-splash-dim-val">0.22</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="th-splash-style" data-ne="पूर्वनिर्धारित पपअप शैली">Default Splash Style</label>
+                <select id="th-splash-style">
+                  <option value="classic">Classic Official</option>
+                  <option value="festival">Festival Greeting</option>
+                  <option value="admission">Admission Open</option>
+                  <option value="exam">Exam Alert</option>
+                  <option value="holiday">Holiday Notice</option>
+                  <option value="result">Result Published</option>
+                  <option value="sports">Sports & Culture</option>
+                  <option value="award">Award & Honour</option>
+                  <option value="poster">Poster / Flyer</option>
+                  <option value="countdown">Countdown Event</option>
+                  <option value="urgent">Urgent Alert</option>
+                  <option value="minimal">Minimal Clean Card</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end;">
+                <label class="toggle-group" style="margin-bottom:6px;"><span class="toggle"><input type="checkbox" id="th-splash-enabled" checked><span class="slider"></span></span><span data-ne="गृहपृष्ठ मध्य पपअप सक्रिय गर्नुहोस्">Enable Centered Splash Popup</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3 data-ne="गृहपृष्ठ खण्डहरू देखाउनुहोस् / लुकाउनुहोस्">Homepage Sections Visibility</h3></div>
+            <div class="sec-toggle-grid" id="theme-sections-grid"></div>
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="button" class="btn btn-primary" id="theme-save-btn" data-ne="थिम वेबसाइटमा लागू गर्नुहोस्">Save & Apply Live Theme</button>
+              <button type="button" class="btn btn-outline" id="theme-reset-btn" data-ne="पूर्वनिर्धारितमा फर्काउनुहोस्">Reset School Classic</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── SECURITY & AUTHENTICATOR 2FA ── -->
+        <section id="section-security" class="content-panel">
+          <div class="panel-header">
+            <h2 data-ne="सुरक्षा र Authenticator 2FA">Security & Authenticator 2FA</h2>
+            <p data-ne="Google Authenticator / Authy / Microsoft Authenticator को ६ अंकको कोड र आधिकारिक एडमिन इमेल सूचीबाट पोर्टल सुरक्षित राख्नुहोस्।">Protect admin portal sign-in with RFC 6238 Authenticator App 2FA, one-time backup codes, and an authorized email allowlist.</p>
+          </div>
+
+          <div class="security-callout">
+            <strong data-ne="महत्त्वपूर्ण सुरक्षा जानकारी:">Important Security Architecture Note:</strong>
+            <span data-ne="यो Authenticator 2FA (RFC 6238 TOTP) ले manage.html पोर्टलमा ६ अंकको कोड जाँच गर्छ र QR कोड कहिल्यै बाहिरी सर्भरमा पठाउँदैन। डेटाबेस स्तरमै अरू कसैलाई रोक्न Firebase Console मा Public Sign-Up बन्द गर्नुहोस् र FIREBASE-RULES-SETUP.md अनुसार email_verified + allowedEmails नियम publish गर्नुहोस्। पूर्ण server-side cryptographic 2FA को लागि Firebase Identity Platform (Blaze) native TOTP MFA वा backend proxy आवश्यक पर्छ।">This Authenticator 2FA (RFC 6238 TOTP) generates QR codes 100% locally (zero secret leaks) and locks manage.html behind a 6-digit code. To block unauthorized users at the database level too, disable public Sign-Up in Firebase Console and publish the hardened allowlist rules in FIREBASE-RULES-SETUP.md. Full server-side cryptographic 2FA enforcement requires Firebase Identity Platform (Blaze) native TOTP MFA.</span>
+          </div>
+
+          <div class="card card-highlight">
+            <div class="card-head">
+              <h3 data-ne="Authenticator 2FA स्थिति">Authenticator App (TOTP) Status</h3>
+              <span class="badge badge-mist" id="tfa-status-badge">Loading...</span>
+            </div>
+
+            <div id="tfa-setup-area" style="display:none;">
+              <p class="small" style="margin-bottom:10px;" data-ne="१. Google Authenticator, Microsoft Authenticator, वा Authy खोलेर यो QR कोड स्क्यान गर्नुहोस्:">1. Open Google Authenticator, Microsoft Authenticator, or Authy and scan this QR code:</p>
+              <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin-bottom:14px;">
+                <div class="qr-box" id="tfa-qr-container"></div>
+                <div style="flex:1;min-width:220px;">
+                  <label class="small muted" style="display:block;font-weight:700;margin-bottom:4px;" data-ne="म्यानुअल कि (Manual Key)">Manual Setup Key</label>
+                  <div class="inline-input" style="margin-bottom:10px;">
+                    <input type="text" id="tfa-secret-text" readonly style="font-family:monospace;font-weight:700;">
+                    <button type="button" class="btn btn-outline btn-sm" id="tfa-copy-secret" data-ne="कपी">Copy</button>
+                  </div>
+                  <label for="tfa-confirm-code" class="small muted" style="display:block;font-weight:700;margin-bottom:4px;" data-ne="२. एपमा देखिएको ६ अंकको कोड हालेर पुष्टि गर्नुहोस्:">2. Enter the 6-digit code shown in your app to verify & enable:</label>
+                  <div class="inline-input">
+                    <input type="text" id="tfa-confirm-code" class="otp-input" maxlength="6" placeholder="000000" style="max-width:170px;font-size:18px;">
+                    <button type="button" class="btn btn-primary btn-sm" id="tfa-enable-confirm-btn" data-ne="सक्रिय गर्नुहोस्">Verify & Enable</button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="tfa-cancel-setup-btn" data-ne="रद्द गर्नुहोस्">Cancel Setup</button>
+            </div>
+
+            <div id="tfa-idle-area">
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="tfa-start-setup-btn" data-ne="Authenticator 2FA सेटअप सुरु गर्नुहोस्">Set Up Authenticator 2FA</button>
+                <button type="button" class="btn btn-outline" id="tfa-regen-backup-btn" hidden data-ne="नयाँ ब्याकअप कोड बनाउनुहोस्">Regenerate Backup Codes</button>
+                <button type="button" class="btn btn-danger" id="tfa-disable-btn" hidden data-ne="2FA बन्द गर्नुहोस्">Disable 2FA</button>
+              </div>
+            </div>
+
+            <div id="tfa-backup-box" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+              <strong style="color:var(--rose);font-size:14px;" data-ne="ब्याकअप रिकभरी कोडहरू (सुरक्षित स्थानमा राख्नुहोस् — फेरि देखाइने छैन!):">Backup Recovery Codes (save safely — shown only once!)</strong>
+              <div class="backup-codes-grid" id="tfa-backup-grid"></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-xs" id="tfa-copy-codes" data-ne="सबै कपी">Copy All</button>
+                <button type="button" class="btn btn-outline btn-xs" id="tfa-download-codes" data-ne="TXT डाउनलोड">Download .txt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3 data-ne="अनुमति प्राप्त एडमिन इमेलहरू (Allowlist)">Authorized Admin Emails</h3></div>
+            <p class="small muted" style="margin-bottom:10px;" data-ne="यहाँ सूचीकृत बाहेक अरू कुनै इमेलले लग इन गरेमा स्वतः लग आउट हुन्छ। (प्रति लाइन एक इमेल)">Any signed-in account NOT listed here is immediately rejected and signed out. One email per line (leave empty to allow your current Firebase user while configuring rules).</p>
+            <textarea id="sec-allowed-emails" rows="3" placeholder="nepalsecondaryschool.bdn@gmail.com"></textarea>
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" id="sec-save-emails-btn" data-ne="इमेल सूची सुरक्षित गर्नुहोस्">Save Email Allowlist</button>
             </div>
           </div>
         </section>
@@ -1726,16 +2124,18 @@
 
   // ── State ───────────────────────────────────────────────────────────────
   const state = {
-    notices: [], staff: [], committee: [], gallery: [], results: [], inquiries: [],
-    school: {}, principal: {},
+    notices: [], events: [], customSections: [], staff: [], committee: [], gallery: [], results: [], inquiries: [],
+    school: {}, principal: {}, theme: {}, security: {},
     noticeFilter: 'All', noticeSearch: '',
     staffFilter: 'all', staffSearch: '',
     memberSearch: '',
     galleryCat: 'All', gallerySearch: '',
     resultFilter: 'All Classes', resultSearch: '',
     inquiryFilter: 'all', inquirySearch: '',
-    editingNoticeId: null, editingStaffId: null, editingMemberId: null,
-    editingGalleryId: null, editingResultId: null
+    editingNoticeId: null, editingEventId: null, editingCSecId: null,
+    editingStaffId: null, editingMemberId: null,
+    editingGalleryId: null, editingResultId: null,
+    pendingTotpSecret: null, pendingBackupCodes: null, pendingBackupHashes: null
   };
 
   const GALLERY_CATS = ['All', 'Building', 'Lab', 'Classroom', 'Events', 'Ground', 'Other'];
@@ -1744,6 +2144,8 @@
   const SECTION_TITLES = {
     overview: ['Overview', 'अवलोकन'],
     notices: ['Notice Board', 'सूचना पाटी'],
+    events: ['Events & Splash Styles', 'कार्यक्रम र पपअप शैली'],
+    sections: ['Custom Sections', 'थप खण्डहरू'],
     staff: ['Staff Directory', 'शिक्षक तथा कर्मचारी'],
     committee: ['Management Committee', 'व्यवस्थापन समिति'],
     gallery: ['Photo Gallery', 'तस्बिर संग्रह'],
@@ -1752,6 +2154,8 @@
     hajiri: ['Hajiri Nepal Attendance', 'हाजिरी नेपाल'],
     school: ['School Information', 'विद्यालय विवरण'],
     principal: ['Principal Details', 'प्रधानाध्यापकको विवरण'],
+    theme: ['Theme, Colors & Fonts', 'थिम, रङ र फन्ट'],
+    security: ['Security & Authenticator 2FA', 'सुरक्षा र 2FA'],
     tools: ['Backup & Tools', 'ब्याकअप र उपकरणहरू']
   };
   let activeSection = 'overview';
@@ -1777,19 +2181,138 @@
     applyLang();
   }));
 
-  // ── Auth ────────────────────────────────────────────────────────────────
-  auth.onAuthStateChanged(user => {
-    if (user) {
-      $('#login-screen').style.display = 'none';
-      $('#dashboard').style.display = 'block';
-      $('#user-email').textContent = user.email || '';
-      $('#tools-user-email').textContent = user.email || '';
-      initDashboard();
-    } else {
+  // ── Auth + Allowlist + RFC 6238 Authenticator 2FA Gate ─────────────────
+  let pendingAuthUser = null;
+  let totpFails = 0;
+  let totpLockUntil = 0;
+  const TFA_SESSION_KEY = 'snss_tfa_verified_uid';
+
+  function showTotpChallenge(user) {
+    pendingAuthUser = user;
+    $('#login-screen').style.display = 'flex';
+    $('#dashboard').style.display = 'none';
+    $('#login-form').style.display = 'none';
+    $('#login-foot-links').style.display = 'none';
+    $('#login-error').style.display = 'none';
+    $('#login-info').style.display = 'none';
+    $('#totp-verify-box').style.display = 'block';
+    $('#totp-verify-email').textContent = user.email || '';
+    $('#totp-code-input').value = '';
+    $('#totp-verify-error').style.display = 'none';
+    setTimeout(() => $('#totp-code-input').focus(), 50);
+  }
+
+  function resetLoginUI() {
+    pendingAuthUser = null;
+    $('#totp-verify-box').style.display = 'none';
+    $('#login-form').style.display = 'block';
+    $('#login-foot-links').style.display = 'flex';
+  }
+
+  function unlockDashboard(user) {
+    resetLoginUI();
+    $('#login-screen').style.display = 'none';
+    $('#dashboard').style.display = 'block';
+    $('#user-email').textContent = user.email || '';
+    $('#tools-user-email').textContent = user.email || '';
+    initDashboard();
+  }
+
+  auth.onAuthStateChanged(async user => {
+    if (!user) {
+      try { sessionStorage.removeItem(TFA_SESSION_KEY); } catch (e) {}
+      resetLoginUI();
       $('#login-screen').style.display = 'flex';
       $('#dashboard').style.display = 'none';
       detachListeners();
+      return;
     }
+    try {
+      const secDoc = await db.collection('settings').doc('security').get();
+      const sec = secDoc.exists ? secDoc.data() : {};
+      state.security = sec || {};
+      const allowed = Array.isArray(sec.allowedEmails) ? sec.allowedEmails.map(x => String(x || '').trim().toLowerCase()).filter(Boolean) : [];
+      if (allowed.length && !allowed.includes(String(user.email || '').trim().toLowerCase())) {
+        await auth.signOut();
+        resetLoginUI();
+        $('#login-error').textContent = t('This account is not authorized to access the SNSS Admin Portal.', 'यो खाता एडमिन पोर्टलको लागि अनुमति प्राप्त छैन।');
+        $('#login-error').style.display = 'block';
+        return;
+      }
+      if (sec.enabled && sec.totpSecret) {
+        let verifiedUid = '';
+        try { verifiedUid = sessionStorage.getItem(TFA_SESSION_KEY) || ''; } catch (e) {}
+        if (verifiedUid !== user.uid) {
+          showTotpChallenge(user);
+          return;
+        }
+      }
+      unlockDashboard(user);
+    } catch (err) {
+      console.warn('Security settings read failed:', err);
+      // Fail safe: if security doc exists but cannot be read by this account, deny portal entry
+      if (err && err.code === 'permission-denied') {
+        await auth.signOut();
+        resetLoginUI();
+        $('#login-error').textContent = t('Access denied by Firestore security rules.', 'Firestore सुरक्षा नियमअनुसार पहुँच अस्वीकृत गरियो।');
+        $('#login-error').style.display = 'block';
+      } else {
+        unlockDashboard(user);
+      }
+    }
+  });
+
+  $('#totp-verify-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const errBox = $('#totp-verify-error');
+    errBox.style.display = 'none';
+    if (!pendingAuthUser || !state.security.totpSecret) return;
+    if (Date.now() < totpLockUntil) {
+      const secLeft = Math.ceil((totpLockUntil - Date.now()) / 1000);
+      errBox.textContent = t(`Too many wrong attempts. Wait ${secLeft}s.`, `धेरै गलत प्रयास। ${secLeft} सेकेन्ड पर्खनुहोस्।`);
+      errBox.style.display = 'block';
+      return;
+    }
+    const raw = $('#totp-code-input').value.trim();
+    const btn = $('#totp-verify-btn');
+    btn.disabled = true; btn.textContent = t('Verifying...', 'जाँच हुँदैछ...');
+    try {
+      let ok = await window.SNSSTotp.verifyTotp(state.security.totpSecret, raw, 1);
+      if (!ok && Array.isArray(state.security.backupHashes)) {
+        const hitIdx = await window.SNSSTotp.matchBackupCode(raw, state.security.backupHashes);
+        if (hitIdx >= 0) {
+          ok = true;
+          const remaining = state.security.backupHashes.filter((_, i) => i !== hitIdx);
+          await db.collection('settings').doc('security').set({ backupHashes: remaining }, { merge: true });
+          state.security.backupHashes = remaining;
+          toast(t('Signed in using a one-time backup code.', 'एकपटक प्रयोग हुने ब्याकअप कोडबाट लग इन भयो।'));
+        }
+      }
+      if (ok) {
+        totpFails = 0;
+        try { sessionStorage.setItem(TFA_SESSION_KEY, pendingAuthUser.uid); } catch (ex) {}
+        unlockDashboard(pendingAuthUser);
+      } else {
+        totpFails++;
+        if (totpFails >= 5) {
+          totpLockUntil = Date.now() + 60000;
+          totpFails = 0;
+          errBox.textContent = t('5 failed attempts. Locked for 60 seconds.', '५ गलत प्रयास। ६० सेकेन्डको लागि रोकियो।');
+        } else {
+          errBox.textContent = t('Invalid 6-digit code or backup code.', '६ अंकको कोड वा ब्याकअप कोड मिलेन।');
+        }
+        errBox.style.display = 'block';
+      }
+    } catch (ex) {
+      errBox.textContent = ex.message;
+      errBox.style.display = 'block';
+    }
+    btn.disabled = false; btn.textContent = t('Verify & Enter Portal', 'प्रमाणित गरेर पोर्टल खोल्नुहोस्');
+  });
+
+  $('#totp-cancel-btn').addEventListener('click', () => {
+    try { sessionStorage.removeItem(TFA_SESSION_KEY); } catch (e) {}
+    auth.signOut();
   });
 
   $('#login-form').addEventListener('submit', async e => {
@@ -1947,7 +2470,32 @@
         state.principal = doc.exists ? doc.data() : {};
         fillPrincipalForm();
         renderOverview();
-      }, err => toast('Principal info error: ' + err.message, 'error'))
+      }, err => toast('Principal info error: ' + err.message, 'error')),
+
+      db.collection('events').onSnapshot(snap => {
+        state.events = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => {
+          const tA = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+          const tB = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          return tB - tA;
+        });
+        renderCounts(); renderEventsAdmin();
+      }, err => toast('Events error: ' + err.message, 'error')),
+
+      db.collection('customSections').onSnapshot(snap => {
+        state.customSections = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+        renderCounts(); renderCustomSectionsAdmin();
+      }, err => toast('Sections error: ' + err.message, 'error')),
+
+      db.collection('settings').doc('theme').onSnapshot(doc => {
+        state.theme = doc.exists ? doc.data() : {};
+        fillThemeForm();
+      }, err => toast('Theme error: ' + err.message, 'error')),
+
+      db.collection('settings').doc('security').onSnapshot(doc => {
+        state.security = doc.exists ? doc.data() : {};
+        renderSecurityPanel();
+      }, err => toast('Security error: ' + err.message, 'error'))
     );
   }
 
@@ -2066,6 +2614,8 @@
     $('#stat-committee').textContent = state.committee.length;
     $('#stat-gallery').textContent = state.gallery.length;
     $('#nav-count-notices').textContent = state.notices.length;
+    if ($('#nav-count-events')) $('#nav-count-events').textContent = state.events.length;
+    if ($('#nav-count-sections')) $('#nav-count-sections').textContent = state.customSections.length;
     $('#nav-count-results').textContent = state.results.length;
     $('#nav-count-inquiries').textContent = newInq > 0 ? `${newInq} new` : state.inquiries.length;
     $('#nav-count-staff').textContent = state.staff.length;
@@ -2151,7 +2701,7 @@
   }
 
   function renderAll() {
-    renderCounts(); renderOverview(); renderNotices(); renderStaff(); renderCommittee(); renderGallery(); renderResultsAdmin(); renderInquiries();
+    renderCounts(); renderOverview(); renderNotices(); renderEventsAdmin(); renderCustomSectionsAdmin(); renderStaff(); renderCommittee(); renderGallery(); renderResultsAdmin(); renderInquiries(); renderSecurityPanel();
   }
 
   // ── B.S. Picker & Date Converter setup ──────────────────────────────────
@@ -2245,9 +2795,13 @@
   function resetNoticeForm() {
     state.editingNoticeId = null;
     $('#notice-title').value = '';
+    $('#notice-title-en').value = '';
     $('#notice-date').value = '';
+    $('#notice-end-date').value = '';
     $('#notice-category').value = 'General';
+    $('#notice-style').value = 'classic';
     $('#notice-description').value = '';
+    $('#notice-description-en').value = '';
     $('#notice-important').checked = false;
     $('#notice-splash').checked = false;
     $('#notice-image').value = '';
@@ -2263,9 +2817,13 @@
   function startEditNotice(n) {
     state.editingNoticeId = n.id;
     $('#notice-title').value = n.title || '';
+    $('#notice-title-en').value = n.titleEn || '';
     $('#notice-date').value = n.date || '';
+    $('#notice-end-date').value = n.endDate || '';
     $('#notice-category').value = n.category || 'General';
+    $('#notice-style').value = n.style || 'classic';
     $('#notice-description').value = n.description || '';
+    $('#notice-description-en').value = n.descriptionEn || '';
     $('#notice-important').checked = !!n.important;
     $('#notice-splash').checked = !!n.isSplash;
     $('#notice-image').value = '';
@@ -2303,9 +2861,13 @@
 
   async function saveNotice() {
     const title = $('#notice-title').value.trim();
+    const titleEn = $('#notice-title-en').value.trim();
     const date = $('#notice-date').value.trim();
+    const endDate = $('#notice-end-date').value.trim();
     const category = $('#notice-category').value;
+    const style = $('#notice-style').value || 'classic';
     const description = $('#notice-description').value.trim();
+    const descriptionEn = $('#notice-description-en').value.trim();
     const important = $('#notice-important').checked;
     const isSplash = $('#notice-splash').checked;
     const file = $('#notice-image').files[0];
@@ -2322,14 +2884,14 @@
       }
       let imageUrl = '';
       if (file) imageUrl = await uploadFile(file, 'notices', 'notice-progress');
+      const base = { title, titleEn, date, endDate, category, style, description, descriptionEn, important, isSplash };
       if (state.editingNoticeId) {
-        const updates = { title, date, category, description, important, isSplash };
-        if (file) updates.imageUrl = imageUrl;
-        await db.collection('notices').doc(state.editingNoticeId).update(updates);
+        if (file) base.imageUrl = imageUrl;
+        await db.collection('notices').doc(state.editingNoticeId).update(base);
         toast(t('Notice updated!', 'सूचना अद्यावधिक गरियो!'));
       } else {
         await db.collection('notices').add({
-          title, date, category, description, important, isSplash, imageUrl,
+          ...base, imageUrl,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         toast(t('Notice published!', 'सूचना प्रकाशन गरियो!'));
@@ -2842,9 +3404,10 @@
 
   function fillSchoolForm() {
     const d = state.school || {};
-    ['name', 'tagline', 'ticker', 'ticker2', 'address', 'province', 'phone', 'estd', 'email1', 'email2', 'facebook1', 'facebook2', 'about'].forEach(f => {
+    ['name', 'name-ne', 'tagline', 'ticker', 'ticker-ne', 'ticker2', 'ticker2-ne', 'address', 'province', 'phone', 'estd', 'email1', 'email2', 'facebook1', 'facebook2', 'about', 'about-ne'].forEach(f => {
       const inp = $('#school-' + f);
-      if (inp && document.activeElement !== inp) inp.value = d[f] !== undefined ? d[f] : '';
+      const key = f.replace(/-ne$/, 'Ne');
+      if (inp && document.activeElement !== inp) inp.value = d[key] !== undefined ? d[key] : '';
     });
     const statMap = {
       'school-stat-students': d.statStudents,
@@ -2970,8 +3533,9 @@
 
   $('#school-save-btn').addEventListener('click', async () => {
     const data = {};
-    ['name', 'tagline', 'ticker', 'ticker2', 'address', 'province', 'phone', 'estd', 'email1', 'email2', 'facebook1', 'facebook2', 'about'].forEach(f => {
-      data[f] = $('#school-' + f).value.trim();
+    ['name', 'name-ne', 'tagline', 'ticker', 'ticker-ne', 'ticker2', 'ticker2-ne', 'address', 'province', 'phone', 'estd', 'email1', 'email2', 'facebook1', 'facebook2', 'about', 'about-ne'].forEach(f => {
+      const key = f.replace(/-ne$/, 'Ne');
+      data[key] = $('#school-' + f).value.trim();
     });
     const mUrl = $('#school-maps-url').value.trim();
     const mCoords = $('#school-map-coords').value.trim();
@@ -3290,7 +3854,10 @@
       exportedAt: new Date().toISOString(),
       school: state.school,
       principal: state.principal,
+      theme: state.theme,
       notices: state.notices,
+      events: state.events,
+      customSections: state.customSections,
       results: state.results,
       inquiries: state.inquiries,
       staff: state.staff,
@@ -3319,6 +3886,494 @@
   $('#export-committee-csv').addEventListener('click', () => {
     downloadBlob(toCsv(state.committee, ['order', 'name', 'role', 'isChairperson', 'contact', 'photoUrl']), `snss-committee-${stamp()}.csv`, 'text/csv;charset=utf-8');
     toast(t('Committee CSV downloaded.', 'समिति CSV डाउनलोड भयो।'));
+  });
+
+  // ── EVENTS & STYLED SPLASH POPUPS ───────────────────────────────────────
+  $('#ev-accent-pick').addEventListener('input', e => { $('#ev-accent').value = e.target.value; });
+  $('#ev-accent').addEventListener('input', e => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value.trim())) $('#ev-accent-pick').value = e.target.value.trim(); });
+
+  function resetEventForm() {
+    state.editingEventId = null;
+    ['ev-title', 'ev-title-en', 'ev-date', 'ev-end-date', 'ev-time', 'ev-location', 'ev-desc', 'ev-desc-en', 'ev-cta-label', 'ev-cta-label-en', 'ev-cta-url', 'ev-accent', 'ev-image'].forEach(id => { $('#' + id).value = ''; });
+    $('#ev-style').value = 'festival';
+    $('#ev-accent-pick').value = '#ebb91c';
+    $('#ev-splash').checked = false;
+    $('#ev-home').checked = true;
+    $('#ev-pinned').checked = false;
+    $('#ev-file-preview').replaceChildren();
+    $('#ev-form-title').textContent = t('+ Add New Event / Styled Popup', '+ नयाँ कार्यक्रम थप्नुहोस्');
+    $('#ev-save-btn').textContent = t('+ Publish Event', '+ कार्यक्रम सुरक्षित गर्नुहोस्');
+    $('#ev-cancel-btn').hidden = true;
+    setProgress('ev-progress', 0);
+  }
+  $('#ev-cancel-btn').addEventListener('click', resetEventForm);
+
+  function startEditEvent(ev) {
+    state.editingEventId = ev.id;
+    $('#ev-title').value = ev.title || '';
+    $('#ev-title-en').value = ev.titleEn || '';
+    $('#ev-style').value = ev.style || 'classic';
+    $('#ev-accent').value = ev.accentColor || '';
+    if (/^#[0-9a-fA-F]{6}$/.test(ev.accentColor || '')) $('#ev-accent-pick').value = ev.accentColor;
+    $('#ev-date').value = ev.date || '';
+    $('#ev-end-date').value = ev.endDate || '';
+    $('#ev-time').value = ev.time || '';
+    $('#ev-location').value = ev.location || '';
+    $('#ev-desc').value = ev.description || '';
+    $('#ev-desc-en').value = ev.descriptionEn || '';
+    $('#ev-cta-label').value = ev.ctaLabel || '';
+    $('#ev-cta-label-en').value = ev.ctaLabelEn || '';
+    $('#ev-cta-url').value = ev.ctaUrl || '';
+    $('#ev-splash').checked = !!ev.showAsSplash;
+    $('#ev-home').checked = ev.showOnHome !== false;
+    $('#ev-pinned').checked = !!ev.pinned;
+    $('#ev-image').value = '';
+    $('#ev-form-title').textContent = t('Edit Event', 'कार्यक्रम सम्पादन');
+    $('#ev-save-btn').textContent = t('Save Changes', 'परिवर्तन सुरक्षित गर्नुहोस्');
+    $('#ev-cancel-btn').hidden = false;
+    $('#ev-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('#ev-preview-btn').addEventListener('click', () => {
+    const title = $('#ev-title').value.trim() || t('विजया दशमी शुभकामना', 'Sample Festival Event');
+    const style = $('#ev-style').value || 'festival';
+    const desc = $('#ev-desc').value.trim() || t('यो मध्य भागमा देखिने सानो र आकर्षक पपअप कार्डको पूर्वावलोकन हो।', 'This compact card appears centered without covering the whole website.');
+    $('#lightbox-title').textContent = `Splash Style: ${style.toUpperCase()}`;
+    $('#lightbox-img').style.display = 'none';
+    const dlgBody = $('#lightbox-dialog .dlg-body');
+    dlgBody.replaceChildren(
+      el('div', { style: `border-top:5px solid ${/^#[0-9a-fA-F]{6}$/.test($('#ev-accent').value.trim()) ? $('#ev-accent').value.trim() : '#ebb91c'};border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15);max-width:400px;margin:0 auto;background:#fff;` }, [
+        el('div', { style: 'padding:10px 14px;background:#0e2857;color:#fff;font-size:12px;font-weight:800;display:flex;justify-content:space-between;' }, [
+          el('span', { textContent: style.toUpperCase() }), el('span', { textContent: '×' })
+        ]),
+        el('div', { style: 'padding:14px 16px;' }, [
+          el('h4', { textContent: title, style: 'color:#0e2857;margin-bottom:6px;font-size:18px;' }),
+          el('p', { textContent: desc, style: 'font-size:14px;line-height:1.5;color:#131c2e;' })
+        ])
+      ])
+    );
+    $('#lightbox-dialog').showModal();
+  });
+
+  $('#ev-save-btn').addEventListener('click', async () => {
+    const title = $('#ev-title').value.trim();
+    if (!title) { toast(t('Event title is required.', 'कार्यक्रमको शीर्षक अनिवार्य छ।'), 'error'); return; }
+    const btn = $('#ev-save-btn');
+    btn.disabled = true; btn.textContent = t('Saving...', 'सुरक्षित हुँदैछ...');
+    try {
+      const showAsSplash = $('#ev-splash').checked;
+      if (showAsSplash) {
+        const snap = await db.collection('events').where('showAsSplash', '==', true).get();
+        const batch = db.batch();
+        snap.forEach(d => { if (d.id !== state.editingEventId) batch.update(d.ref, { showAsSplash: false }); });
+        await batch.commit();
+      }
+      const file = $('#ev-image').files[0];
+      let imageUrl = '';
+      if (file) imageUrl = await uploadFile(file, 'events', 'ev-progress');
+      const data = {
+        title,
+        titleEn: $('#ev-title-en').value.trim(),
+        style: $('#ev-style').value || 'classic',
+        accentColor: /^#[0-9a-fA-F]{6}$/.test($('#ev-accent').value.trim()) ? $('#ev-accent').value.trim() : '',
+        date: $('#ev-date').value.trim(),
+        endDate: $('#ev-end-date').value.trim(),
+        time: $('#ev-time').value.trim(),
+        location: $('#ev-location').value.trim(),
+        description: $('#ev-desc').value.trim(),
+        descriptionEn: $('#ev-desc-en').value.trim(),
+        ctaLabel: $('#ev-cta-label').value.trim(),
+        ctaLabelEn: $('#ev-cta-label-en').value.trim(),
+        ctaUrl: $('#ev-cta-url').value.trim(),
+        showAsSplash,
+        showOnHome: $('#ev-home').checked,
+        pinned: $('#ev-pinned').checked
+      };
+      if (state.editingEventId) {
+        if (file) data.imageUrl = imageUrl;
+        await db.collection('events').doc(state.editingEventId).update(data);
+        toast(t('Event updated!', 'कार्यक्रम अद्यावधिक गरियो!'));
+      } else {
+        await db.collection('events').add({ ...data, imageUrl, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        toast(t('Event published!', 'कार्यक्रम प्रकाशन गरियो!'));
+      }
+      resetEventForm();
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+    btn.disabled = false;
+    btn.textContent = state.editingEventId ? t('Save Changes', 'परिवर्तन सुरक्षित गर्नुहोस्') : t('+ Publish Event', '+ कार्यक्रम सुरक्षित गर्नुहोस्');
+  });
+
+  function renderEventsAdmin() {
+    const box = $('#events-admin-list');
+    if (!box) return;
+    if (!state.events.length) {
+      box.replaceChildren(el('div', { className: 'empty', textContent: t('No events created yet. Add a festival greeting, admission campaign, exam alert, or countdown above.', 'अहिलेसम्म कार्यक्रम थपिएको छैन।') }));
+      return;
+    }
+    box.replaceChildren(...state.events.map(ev => el('article', { className: 'card', style: 'margin-bottom:10px;padding:12px 16px;' }, [
+      el('div', { className: 'card-head', style: 'margin-bottom:6px;' }, [
+        el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;' }, [
+          el('span', { className: 'ev-badge-preview', textContent: ev.style || 'classic' }),
+          el('strong', { textContent: ev.title || '', style: 'color:var(--blue-deep);' }),
+          ev.showAsSplash ? el('span', { className: 'badge badge-yellow', textContent: t('Centered Splash', 'पपअप सक्रिय') }) : document.createTextNode(''),
+          ev.pinned ? el('span', { className: 'badge badge-rose', textContent: t('Pinned', 'प्रमुख') }) : document.createTextNode('')
+        ]),
+        el('span', { className: 'small muted tabular', textContent: [ev.date, ev.endDate ? '→ ' + ev.endDate : ''].filter(Boolean).join(' ') })
+      ]),
+      ev.description ? el('p', { className: 'small muted', style: 'margin-bottom:8px;', textContent: ev.description.slice(0, 140) }) : document.createTextNode(''),
+      el('div', { className: 'btn-row' }, [
+        el('button', { type: 'button', className: 'btn btn-xs btn-outline', textContent: t('Edit', 'सम्पादन'), onClick: () => startEditEvent(ev) }),
+        el('button', { type: 'button', className: 'btn btn-xs ' + (ev.showAsSplash ? 'btn-yellow' : 'btn-outline'), textContent: ev.showAsSplash ? t('Splash On', 'पपअप चालु') : t('Set Splash', 'पपअप बनाउनु'), onClick: async () => {
+          const next = !ev.showAsSplash;
+          if (next) {
+            const snap = await db.collection('events').where('showAsSplash', '==', true).get();
+            const batch = db.batch(); snap.forEach(d => batch.update(d.ref, { showAsSplash: false })); await batch.commit();
+          }
+          await db.collection('events').doc(ev.id).update({ showAsSplash: next });
+          toast(next ? t('Centered splash activated!', 'मध्य पपअप सक्रिय भयो!') : t('Splash turned off.', 'पपअप बन्द भयो।'));
+        } }),
+        el('button', { type: 'button', className: 'btn btn-xs btn-danger', textContent: t('Delete', 'हटाउनु'), onClick: async () => {
+          if (!confirm(t('Delete this event permanently?', 'यो कार्यक्रम हटाउने हो?'))) return;
+          await db.collection('events').doc(ev.id).delete();
+          toast(t('Event deleted.', 'कार्यक्रम हटाइयो।'));
+        } })
+      ])
+    ])));
+  }
+
+  // ── CUSTOM HOMEPAGE SECTIONS ────────────────────────────────────────────
+  function resetCSecForm() {
+    state.editingCSecId = null;
+    ['csec-title', 'csec-title-en', 'csec-eyebrow', 'csec-eyebrow-en', 'csec-body', 'csec-body-en', 'csec-cta-label', 'csec-cta-label-en', 'csec-cta-url', 'csec-image'].forEach(id => { $('#' + id).value = ''; });
+    $('#csec-band').value = 'band-white';
+    $('#csec-order').value = String((state.customSections.length || 0) + 1);
+    $('#csec-visible').checked = true;
+    $('#csec-form-title').textContent = t('+ Add Custom Section', '+ नयाँ खण्ड थप्नुहोस्');
+    $('#csec-save-btn').textContent = t('+ Save Section', '+ खण्ड सुरक्षित गर्नुहोस्');
+    $('#csec-cancel-btn').hidden = true;
+  }
+  $('#csec-cancel-btn').addEventListener('click', resetCSecForm);
+
+  $('#csec-save-btn').addEventListener('click', async () => {
+    const title = $('#csec-title').value.trim();
+    if (!title) { toast(t('Section title is required.', 'शीर्षक अनिवार्य छ।'), 'error'); return; }
+    const btn = $('#csec-save-btn'); btn.disabled = true;
+    try {
+      const file = $('#csec-image').files[0];
+      let imageUrl = '';
+      if (file) imageUrl = await uploadFile(file, 'sections', 'csec-progress');
+      const data = {
+        title,
+        titleEn: $('#csec-title-en').value.trim(),
+        eyebrow: $('#csec-eyebrow').value.trim(),
+        eyebrowEn: $('#csec-eyebrow-en').value.trim(),
+        themeBand: $('#csec-band').value,
+        body: $('#csec-body').value.trim(),
+        bodyEn: $('#csec-body-en').value.trim(),
+        ctaLabel: $('#csec-cta-label').value.trim(),
+        ctaLabelEn: $('#csec-cta-label-en').value.trim(),
+        ctaUrl: $('#csec-cta-url').value.trim(),
+        order: Number($('#csec-order').value) || 1,
+        visible: $('#csec-visible').checked
+      };
+      if (state.editingCSecId) {
+        if (file) data.imageUrl = imageUrl;
+        await db.collection('customSections').doc(state.editingCSecId).update(data);
+        toast(t('Section updated!', 'खण्ड अद्यावधिक गरियो!'));
+      } else {
+        await db.collection('customSections').add({ ...data, imageUrl, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        toast(t('Section added!', 'खण्ड थपियो!'));
+      }
+      resetCSecForm();
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+    btn.disabled = false;
+  });
+
+  function renderCustomSectionsAdmin() {
+    const box = $('#csec-admin-list');
+    if (!box) return;
+    if (!state.customSections.length) {
+      box.replaceChildren(el('div', { className: 'empty', textContent: t('No custom sections yet.', 'कुनै थप खण्ड छैन।') }));
+      return;
+    }
+    box.replaceChildren(...state.customSections.map(s => el('div', { className: 'item-card' }, [
+      el('span', { className: 'item-order', textContent: `#${s.order || 1}` }),
+      el('div', { className: 'item-info' }, [
+        el('h4', {}, [
+          el('span', { textContent: s.title || '' }),
+          el('span', { className: 'badge ' + (s.visible !== false ? 'badge-ok' : 'badge-mist'), textContent: s.visible !== false ? t('Visible', 'देखिने') : t('Hidden', 'लुकाइएको') })
+        ]),
+        el('p', { textContent: `${s.themeBand || 'band-white'} · ${s.body ? s.body.slice(0, 90) : ''}` })
+      ]),
+      el('div', { className: 'item-actions' }, [
+        el('button', { type: 'button', className: 'btn btn-outline btn-xs', textContent: s.visible !== false ? t('Hide', 'लुकाउनु') : t('Show', 'देखाउनु'), onClick: () => db.collection('customSections').doc(s.id).update({ visible: s.visible === false }) }),
+        el('button', { type: 'button', className: 'btn btn-outline btn-xs', textContent: t('Edit', 'सम्पादन'), onClick: () => {
+          state.editingCSecId = s.id;
+          $('#csec-title').value = s.title || '';
+          $('#csec-title-en').value = s.titleEn || '';
+          $('#csec-eyebrow').value = s.eyebrow || '';
+          $('#csec-eyebrow-en').value = s.eyebrowEn || '';
+          $('#csec-band').value = s.themeBand || 'band-white';
+          $('#csec-body').value = s.body || '';
+          $('#csec-body-en').value = s.bodyEn || '';
+          $('#csec-cta-label').value = s.ctaLabel || '';
+          $('#csec-cta-label-en').value = s.ctaLabelEn || '';
+          $('#csec-cta-url').value = s.ctaUrl || '';
+          $('#csec-order').value = s.order || 1;
+          $('#csec-visible').checked = s.visible !== false;
+          $('#csec-form-title').textContent = t('Edit Section', 'खण्ड सम्पादन');
+          $('#csec-save-btn').textContent = t('Save Changes', 'परिवर्तन सुरक्षित');
+          $('#csec-cancel-btn').hidden = false;
+          $('#csec-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } }),
+        el('button', { type: 'button', className: 'btn btn-danger btn-xs', textContent: t('Delete', 'हटाउनु'), onClick: async () => {
+          if (!confirm(t('Delete this section?', 'यो खण्ड हटाउने हो?'))) return;
+          await db.collection('customSections').doc(s.id).delete();
+          toast(t('Section deleted.', 'खण्ड हटाइयो।'));
+        } })
+      ])
+    ])));
+  }
+
+  // ── THEME, COLORS, FONTS & VISIBILITY STUDIO ────────────────────────────
+  const THEME_COLOR_FIELDS = [
+    ['primary', 'Primary Brand'], ['primaryDeep', 'Primary Dark'], ['primaryLine', 'Primary Border'],
+    ['accent', 'Accent Highlight'], ['accentDark', 'Accent Deep'],
+    ['secondary', 'Secondary / Links'], ['secondaryDeep', 'Secondary Deep'],
+    ['paper', 'Page Background'], ['mist', 'Alt Band Bg'], ['blush', 'Tint Card Bg'],
+    ['ink', 'Body Text'], ['muted', 'Muted Text'], ['line', 'Border Line'],
+    ['headerBg', 'Header Bg (opt)'], ['footerBg', 'Footer Bg (opt)']
+  ];
+  const SECTION_LABELS = [
+    ['utilityBar', 'Top Utility Bar'], ['ticker', 'Scrolling Notice Ticker'], ['heroSlideshow', 'Hero Photo Slideshow'],
+    ['signboard', 'Blue Signboard Hero'], ['quickLinks', 'Quick Action Strip'], ['noticesPreview', 'Notices Section'],
+    ['eventsSection', 'Events & Festival Band'], ['aboutPreview', 'Academics Showcase'], ['factsStrip', 'Yellow Facts Strip'],
+    ['principalCard', 'Principal & Building'], ['campusShowcase', 'Campus Gallery Spread'], ['digitalStrip', '3D Lab & E-Library'],
+    ['customSections', 'Custom CMS Sections'], ['contactMap', 'Contact & Map'], ['footer', 'Website Footer']
+  ];
+  let draftTheme = Object.assign({}, window.SNSSTheme.PRESETS.classic, { sections: Object.assign({}, window.SNSSTheme.DEFAULT_SECTIONS) });
+
+  function renderThemePreview() {
+    const pv = $('#theme-live-preview');
+    if (!pv) return;
+    const p = draftTheme;
+    pv.replaceChildren(
+      el('div', { style: `background:${p.primaryDeep};color:#fff;padding:12px 16px;border-bottom:4px solid ${p.accent};display:flex;justify-content:space-between;align-items:center;font-family:${window.SNSSTheme.ALLOWED_DISPLAY_FONTS[p.fontDisplay] || 'inherit'};` }, [
+        el('strong', { textContent: 'श्री नेपाल माध्यमिक विद्यालय · Live Theme Preview', style: 'font-size:17px;' }),
+        el('span', { textContent: '3D Lab', style: `background:${p.accent};color:${p.primaryDeep};padding:4px 10px;border-radius:${p.radius || 8}px;font-size:12px;font-weight:800;` })
+      ]),
+      el('div', { style: `background:${p.paper};color:${p.ink};padding:14px 16px;font-family:${window.SNSSTheme.ALLOWED_BODY_FONTS[p.fontBody] || 'inherit'};font-size:${p.baseFontSize || 17}px;` }, [
+        el('p', { textContent: 'Bishrampur, Brindaban-2, Rautahat · यो लाइभ थिम पूर्वावलोकन हो।', style: `color:${p.muted};margin-bottom:8px;` }),
+        el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
+          el('span', { textContent: 'Primary Button', style: `background:${p.primary};color:#fff;padding:6px 12px;border-radius:${Math.round((p.radius || 8) * 0.6)}px;font-size:13px;font-weight:700;` }),
+          el('span', { textContent: 'Link / Secondary', style: `color:${p.secondary};padding:6px 8px;font-size:13px;font-weight:700;text-decoration:underline;` })
+        ])
+      ])
+    );
+  }
+
+  function renderThemeControls() {
+    $('#theme-presets-grid').replaceChildren(...Object.entries(window.SNSSTheme.PRESETS).map(([k, pre]) =>
+      el('button', { type: 'button', className: 'preset-btn', onClick: () => {
+        draftTheme = Object.assign({}, draftTheme, pre);
+        renderThemeControls();
+      } }, [
+        el('div', { className: 'swatch-strip' }, [pre.primary, pre.accent, pre.secondary, pre.paper].map(c => el('span', { className: 'swatch-dot', style: `background:${c};` }))),
+        el('strong', { textContent: adminLang === 'ne' ? pre.nameNe : pre.name, style: 'font-size:12.5px;color:var(--ink);' })
+      ])
+    ));
+
+    $('#theme-colors-grid').replaceChildren(...THEME_COLOR_FIELDS.map(([key, label]) => {
+      const val = draftTheme[key] || '';
+      const pick = el('input', { type: 'color', value: /^#[0-9a-fA-F]{6}$/.test(val) ? val : '#143a7a' });
+      const txt = el('input', { type: 'text', value: val, placeholder: '#143a7a' });
+      pick.addEventListener('input', () => { txt.value = pick.value; draftTheme[key] = pick.value; renderThemePreview(); });
+      txt.addEventListener('input', () => { const v = txt.value.trim(); if (/^#[0-9a-fA-F]{6}$/.test(v) || v === '') { draftTheme[key] = v; if (v) pick.value = v; renderThemePreview(); } });
+      return el('div', { className: 'color-field' }, [el('label', { textContent: label }), el('div', { className: 'color-pick-row' }, [pick, txt])]);
+    }));
+
+    $('#th-font-display').value = draftTheme.fontDisplay || 'Eczar';
+    $('#th-font-body').value = draftTheme.fontBody || 'Mukta';
+    $('#th-base-size').value = draftTheme.baseFontSize || 17;
+    $('#th-base-size-val').textContent = (draftTheme.baseFontSize || 17) + 'px';
+    $('#th-radius').value = draftTheme.radius !== undefined ? draftTheme.radius : 8;
+    $('#th-radius-val').textContent = (draftTheme.radius !== undefined ? draftTheme.radius : 8) + 'px';
+    $('#th-ticker-speed').value = draftTheme.tickerSpeed || 28;
+    $('#th-ticker-speed-val').textContent = (draftTheme.tickerSpeed || 28) + 's';
+    $('#th-splash-dim').value = draftTheme.splashDimOpacity !== undefined ? draftTheme.splashDimOpacity : 0.22;
+    $('#th-splash-dim-val').textContent = String(draftTheme.splashDimOpacity !== undefined ? draftTheme.splashDimOpacity : 0.22);
+    $('#th-splash-style').value = draftTheme.splashDefaultStyle || 'classic';
+    $('#th-splash-enabled').checked = draftTheme.splashEnabled !== false;
+
+    const secs = Object.assign({}, window.SNSSTheme.DEFAULT_SECTIONS, draftTheme.sections || {});
+    $('#theme-sections-grid').replaceChildren(...SECTION_LABELS.map(([key, label]) => {
+      const cb = el('input', { type: 'checkbox', checked: secs[key] !== false });
+      cb.addEventListener('change', () => { draftTheme.sections = Object.assign({}, secs, draftTheme.sections, { [key]: cb.checked }); });
+      return el('label', { className: 'sec-toggle-item' }, [el('span', { textContent: label }), cb]);
+    }));
+    renderThemePreview();
+  }
+
+  function fillThemeForm() {
+    draftTheme = Object.assign({}, window.SNSSTheme.PRESETS.classic, state.theme || {}, {
+      sections: Object.assign({}, window.SNSSTheme.DEFAULT_SECTIONS, (state.theme && state.theme.sections) || {})
+    });
+    renderThemeControls();
+  }
+
+  $('#th-font-display').addEventListener('change', e => { draftTheme.fontDisplay = e.target.value; renderThemePreview(); });
+  $('#th-font-body').addEventListener('change', e => { draftTheme.fontBody = e.target.value; renderThemePreview(); });
+  $('#th-base-size').addEventListener('input', e => { draftTheme.baseFontSize = Number(e.target.value); $('#th-base-size-val').textContent = e.target.value + 'px'; renderThemePreview(); });
+  $('#th-radius').addEventListener('input', e => { draftTheme.radius = Number(e.target.value); $('#th-radius-val').textContent = e.target.value + 'px'; renderThemePreview(); });
+  $('#th-ticker-speed').addEventListener('input', e => { draftTheme.tickerSpeed = Number(e.target.value); $('#th-ticker-speed-val').textContent = e.target.value + 's'; });
+  $('#th-splash-dim').addEventListener('input', e => { draftTheme.splashDimOpacity = Number(e.target.value); $('#th-splash-dim-val').textContent = e.target.value; });
+  $('#th-splash-style').addEventListener('change', e => { draftTheme.splashDefaultStyle = e.target.value; });
+  $('#th-splash-enabled').addEventListener('change', e => { draftTheme.splashEnabled = e.target.checked; });
+
+  $('#theme-save-btn').addEventListener('click', async () => {
+    try {
+      await db.collection('settings').doc('theme').set(draftTheme, { merge: true });
+      window.SNSSTheme.apply(draftTheme);
+      toast(t('Theme saved and published live!', 'थिम सुरक्षित र लाइभ लागू गरियो!'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  });
+  $('#theme-reset-btn').addEventListener('click', async () => {
+    if (!confirm(t('Reset theme colors & fonts to School Classic?', 'पूर्वनिर्धारित विद्यालय थिममा फर्काउने हो?'))) return;
+    draftTheme = Object.assign({}, window.SNSSTheme.PRESETS.classic, { sections: Object.assign({}, window.SNSSTheme.DEFAULT_SECTIONS), splashEnabled: true, splashDimOpacity: 0.22, splashDefaultStyle: 'classic' });
+    renderThemeControls();
+    await db.collection('settings').doc('theme').set(draftTheme);
+    toast(t('School Classic restored!', 'पूर्वनिर्धारित थिम पुनर्स्थापित गरियो!'));
+  });
+  renderThemeControls();
+
+  // ── SECURITY & RFC 6238 AUTHENTICATOR 2FA ───────────────────────────────
+  function renderSecurityPanel() {
+    const sec = state.security || {};
+    const on = !!(sec.enabled && sec.totpSecret);
+    const badge = $('#tfa-status-badge');
+    if (badge) {
+      badge.className = 'badge ' + (on ? 'badge-ok' : 'badge-rose');
+      badge.textContent = on ? t('Enabled (Protected)', 'सक्रिय (सुरक्षित)') : t('Not Enabled', 'निष्क्रिय');
+    }
+    if ($('#tfa-start-setup-btn')) $('#tfa-start-setup-btn').hidden = on;
+    if ($('#tfa-regen-backup-btn')) $('#tfa-regen-backup-btn').hidden = !on;
+    if ($('#tfa-disable-btn')) $('#tfa-disable-btn').hidden = !on;
+    const allowBox = $('#sec-allowed-emails');
+    if (allowBox && document.activeElement !== allowBox) {
+      allowBox.value = Array.isArray(sec.allowedEmails) ? sec.allowedEmails.join('\n') : '';
+    }
+  }
+
+  function showBackupCodes(codes) {
+    $('#tfa-backup-box').style.display = 'block';
+    $('#tfa-backup-grid').replaceChildren(...codes.map(c => el('div', { className: 'backup-code-chip', textContent: c })));
+    state.pendingBackupCodes = codes;
+  }
+
+  $('#tfa-start-setup-btn').addEventListener('click', () => {
+    const user = auth.currentUser;
+    const secret = window.SNSSTotp.generateSecret(20);
+    state.pendingTotpSecret = secret;
+    const uri = window.SNSSTotp.buildOtpAuthUri({ secret, account: (user && user.email) || 'admin@nepalssb.edu.np', issuer: 'SNSS Admin' });
+    $('#tfa-secret-text').value = window.SNSSTotp.formatSecret(secret);
+    window.SNSSTotp.renderQrSvg($('#tfa-qr-container'), uri, 4, 2);
+    $('#tfa-confirm-code').value = '';
+    $('#tfa-setup-area').style.display = 'block';
+    $('#tfa-idle-area').style.display = 'none';
+  });
+
+  $('#tfa-cancel-setup-btn').addEventListener('click', () => {
+    state.pendingTotpSecret = null;
+    $('#tfa-setup-area').style.display = 'none';
+    $('#tfa-idle-area').style.display = 'block';
+  });
+
+  $('#tfa-copy-secret').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#tfa-secret-text').value); toast(t('Manual key copied!', 'म्यानुअल कि कपी गरियो!')); }
+    catch (e) { toast($('#tfa-secret-text').value); }
+  });
+
+  $('#tfa-enable-confirm-btn').addEventListener('click', async () => {
+    const code = $('#tfa-confirm-code').value.trim();
+    if (!state.pendingTotpSecret) return;
+    const ok = await window.SNSSTotp.verifyTotp(state.pendingTotpSecret, code, 1);
+    if (!ok) {
+      toast(t('Code did not match — check phone time & re-enter the 6 digits.', 'कोड मिलेन — फोनको समय र ६ अंक जाँच गर्नुहोस्।'), 'error');
+      return;
+    }
+    const codes = window.SNSSTotp.generateBackupCodes(8);
+    const hashes = await window.SNSSTotp.hashBackupCodes(codes);
+    try {
+      await db.collection('settings').doc('security').set({
+        enabled: true,
+        totpSecret: state.pendingTotpSecret,
+        backupHashes: hashes,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      if (auth.currentUser) {
+        try { sessionStorage.setItem(TFA_SESSION_KEY, auth.currentUser.uid); } catch (e) {}
+      }
+      state.pendingTotpSecret = null;
+      $('#tfa-setup-area').style.display = 'none';
+      $('#tfa-idle-area').style.display = 'block';
+      showBackupCodes(codes);
+      toast(t('Authenticator 2FA ENABLED! Save your backup codes now.', 'Authenticator 2FA सक्रिय भयो! ब्याकअप कोड सुरक्षित राख्नुहोस्।'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  });
+
+  $('#tfa-regen-backup-btn').addEventListener('click', async () => {
+    if (!confirm(t('Old backup codes will stop working. Generate 8 new codes?', 'पुराना ब्याकअप कोड बन्द हुनेछन्। नयाँ ८ कोड बनाउने हो?'))) return;
+    const codes = window.SNSSTotp.generateBackupCodes(8);
+    const hashes = await window.SNSSTotp.hashBackupCodes(codes);
+    try {
+      await db.collection('settings').doc('security').set({ backupHashes: hashes }, { merge: true });
+      showBackupCodes(codes);
+      toast(t('8 new backup codes generated!', 'नयाँ ८ ब्याकअप कोड बनाइयो!'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  });
+
+  $('#tfa-disable-btn').addEventListener('click', async () => {
+    const code = prompt(t('Enter your current 6-digit Authenticator code (or backup code) to disable 2FA:', '2FA बन्द गर्न हालको ६ अंकको कोड हाल्नुहोस्:'));
+    if (!code) return;
+    let ok = await window.SNSSTotp.verifyTotp(state.security.totpSecret, code, 1);
+    if (!ok) ok = (await window.SNSSTotp.matchBackupCode(code, state.security.backupHashes)) >= 0;
+    if (!ok) { toast(t('Invalid code — 2FA remains ON.', 'कोड मिलेन — 2FA चालु नै छ।'), 'error'); return; }
+    try {
+      await db.collection('settings').doc('security').set({ enabled: false, totpSecret: '', backupHashes: [] }, { merge: true });
+      $('#tfa-backup-box').style.display = 'none';
+      toast(t('Authenticator 2FA disabled.', '2FA बन्द गरियो।'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  });
+
+  $('#tfa-copy-codes').addEventListener('click', async () => {
+    if (!state.pendingBackupCodes) return;
+    try { await navigator.clipboard.writeText(state.pendingBackupCodes.join('\n')); toast(t('Backup codes copied!', 'ब्याकअप कोड कपी गरियो!')); }
+    catch (e) {}
+  });
+  $('#tfa-download-codes').addEventListener('click', () => {
+    if (!state.pendingBackupCodes) return;
+    downloadBlob('SNSS Admin 2FA Backup Codes (One-Time Use)\n========================================\n' + state.pendingBackupCodes.join('\n') + '\n', `snss-2fa-backup-${stamp()}.txt`, 'text/plain;charset=utf-8');
+  });
+
+  $('#sec-save-emails-btn').addEventListener('click', async () => {
+    const raw = $('#sec-allowed-emails').value.split(/[\n,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+    const bad = raw.find(e => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    if (bad) { toast(t('Invalid email: ', 'अमान्य इमेल: ') + bad, 'error'); return; }
+    const cur = auth.currentUser && auth.currentUser.email ? auth.currentUser.email.toLowerCase() : '';
+    if (raw.length && cur && !raw.includes(cur)) {
+      toast(t('Include your own signed-in email so you do not lock yourself out!', 'आफू लग आउट नहुन आफ्नो इमेल पनि सूचीमा राख्नुहोस्!'), 'error');
+      return;
+    }
+    try {
+      await db.collection('settings').doc('security').set({ allowedEmails: raw }, { merge: true });
+      toast(t('Allowed admin emails saved!', 'अनुमति प्राप्त इमेल सुरक्षित गरियो!'));
+    } catch (ex) { toast('Error: ' + ex.message, 'error'); }
+  });
+
+  // Restore lightbox img visibility when closed
+  $('#lightbox-dialog').addEventListener('close', () => {
+    const im = $('#lightbox-img');
+    if (im) { im.style.display = ''; $('#lightbox-dialog .dlg-body').replaceChildren(im); }
   });
 
   // ── Lightbox close ──────────────────────────────────────────────────────
